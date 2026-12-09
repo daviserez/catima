@@ -654,11 +654,13 @@ const ModalForm = (props) => {
     params += 'react' + '=' + 'true' + '&';
 
     try {
-      axios.defaults.headers.common["X-CSRF-Token"] = (document.querySelector("meta[name=csrf-token]") || {}).content;
-      axios.defaults.headers.common["X-Requested-With"] = 'XMLHttpRequest';
-      axios.defaults.headers.common["content-type"] = 'application/x-www-form-urlencoded;charset=utf-8'
-
-      const response = await axios.post(choiceSet.createChoiceUrl, params)
+      const response = await axios.post(choiceSet.createChoiceUrl, params, {
+        headers: {
+          "X-CSRF-Token": (document.querySelector("meta[name=csrf-token]") || {}).content,
+          "X-Requested-With": 'XMLHttpRequest',
+          "Content-Type": 'application/x-www-form-urlencoded;charset=utf-8'
+        }
+      })
 
       if (response?.data?.choice_json_attributes) {
         selectChoice([...selectedChoices.value, _getJSONFilter(response.data.choice_json_attributes)])
