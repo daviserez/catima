@@ -55,7 +55,7 @@ const computeGroupTitle = (level, title, type, format) => {
 
 const Items = (props) => {
   const {items, currentEmptyCount, ref} = props
-  const {currentCount, emptyCount} = ref
+  const {currentCount} = ref
 
   const renderItem = (item, index) => {
     return (
@@ -89,7 +89,7 @@ const Items = (props) => {
 const ItemGroup = (props) => {
   const {items, icons, k, title, level, type, format, withoutGroup, sort, ref} = props
 
-  const {currentCount, emptyCount} = ref
+  const {emptyCount} = ref
 
   const recursiveRenderItems = (items, key, title, level) => {
     let it = {...items}
@@ -123,23 +123,11 @@ const ItemGroup = (props) => {
                                                     level={level + 1} sort={sort}
                                                     type={type} format={format} withoutGroup={true} ref={ref}
             />))}
-            {(it.hasOwnProperty(' ') && (
-                (() => {
-                  delete it[' ']
-                  Object.keys(it).sort(sortAlphabeticaly(sort, type === 'num')).map((k, idx) => {
-                    return <ItemGroup icons={icons} key={`${key}-${idx}`} k={`${key}-${idx}`} title={k} items={it[k]}
-                                      level={level + 1} type={type} format={format} sort={sort}
-                                      withoutGroup={false} ref={ref}/>
-                  })
-                })()
-              )
-              || (
-                Object.keys(it).sort(sortAlphabeticaly(sort, type === 'num')).map((k, idx) => {
-                  return <ItemGroup icons={icons} key={`${key}-${idx}`} k={`${key}-${idx}`} title={k} items={it[k]}
-                                    level={level + 1} type={type} format={format} sort={sort} ref={ref}
-                  />
-                })
-              ))}
+            {Object.keys(it).filter(k => k !== ' ').sort(sortAlphabeticaly(sort, type === 'num')).map((k, idx) => {
+              return <ItemGroup icons={icons} key={`${key}-${idx}`} k={`${key}-${idx}`} title={k} items={it[k]}
+                                level={level + 1} type={type} format={format} sort={sort} ref={ref}
+              />
+            })}
           < /div>
         </div>
       )
@@ -194,10 +182,6 @@ const Line = (props) => {
   const emptyCount = useRef(0)
 
   useEffect(() => {
-    setCurrentPage(parseInt(currentPageProps))
-  }, [currentPageProps])
-
-  useEffect(() => {
     axios.defaults.headers.common["X-CSRF-Token"] = (document.querySelector("meta[name=csrf-token]") || {}).content;
     axios.defaults.headers.common["X-Requested-With"] = 'XMLHttpRequest';
     fetchItems(currentPage)
@@ -226,7 +210,7 @@ const Line = (props) => {
 
     let newGroupedItems = {...groupedItems}
 
-    setGroupedItems({...await recursiveDeepMerge(newGroupedItems, newItems)})
+    setGroupedItems({...recursiveDeepMerge(newGroupedItems, newItems)})
     setIsFetching(false)
   }
 
