@@ -70,10 +70,10 @@ const SingleReferenceEditor = (props) => {
 
   const loadOptions = async (search, loadedOptions, {page}) => {
     if (itemsProps.length < 25) {
-      const regex = new RegExp(search, 'i');
+      const searchLower = search.toLowerCase();
       const options = itemsProps
         .map(item => getJSONItem(item))
-        .filter(item => !search || (item.label && regex.test(item.label)));
+        .filter(item => !search || (item.label && item.label.toLowerCase().includes(searchLower)));
 
       return {
         options,

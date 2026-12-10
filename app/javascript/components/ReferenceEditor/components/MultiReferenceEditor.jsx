@@ -91,9 +91,9 @@ const MultiReferenceEditor = (props) => {
 
     // Local filtering for small datasets
     if (itemsProps.length < 25 && search) {
-      const regex = new RegExp(search, 'i');
+      const searchLower = search.toLowerCase();
       const filtered = itemsProps.filter(item =>
-        item.default_display_name && regex.test(item.default_display_name)
+        item.default_display_name && item.default_display_name.toLowerCase().includes(searchLower)
       );
       setAvailableItems(filtered);
       return;
