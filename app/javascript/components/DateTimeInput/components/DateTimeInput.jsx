@@ -3,10 +3,10 @@ import PropTypes from 'prop-types';
 import React, {useState, useEffect} from 'react';
 import Translations from '../../Translations/components/Translations';
 
-const DateTimeInput = (props) => {
-  const defaultValues = {Y: "", M: "", D: "", h: "", m: "", s: ""};
-  const types = ["Y", "M", "h", "YM", "MD", "hm", "YMD", "hms", "MDh", "YMDh", "MDhm", "YMDhm", "MDhms", "YMDhms"];
+const EMPTY_PARTS = {Y: "", M: "", D: "", h: "", m: "", s: ""};
+const TYPES = ["Y", "M", "h", "YM", "MD", "hm", "YMD", "hms", "MDh", "YMDh", "MDhm", "YMDhm", "MDhms", "YMDhms"];
 
+const DateTimeInput = (props) => {
   const {
     input,
     allowBC,
@@ -24,14 +24,14 @@ const DateTimeInput = (props) => {
       setIsRequired(document.querySelector(input).getAttribute('data-field-required') == 'true')
     }
 
-    if (jQuery.isEmptyObject(getData())) return initData(defaultValues, getFieldOptions().format);
+    if (jQuery.isEmptyObject(getData())) return initData(EMPTY_PARTS, getFieldOptions().format);
   }, [])
 
   useEffect(() => {
     let s = {}
     for (let i in granularity) {
       let k = granularity[i];
-      s[k] = date[k] || (defaultValues)[k];
+      s[k] = date[k] || EMPTY_PARTS[k];
     }
     s['BC'] = date['BC'] || false
     setState(s);
@@ -127,9 +127,7 @@ const DateTimeInput = (props) => {
 
   function getAllowedFormats() {
     const granularity = getFieldOptions().format;
-    return types.filter(obj => {
-      if (granularity.includes(obj) || granularity == obj) return obj;
-    });
+    return TYPES.filter(obj => granularity.includes(obj));
   }
 
   function getCurrentFormat() {
