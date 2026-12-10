@@ -46,9 +46,6 @@ function closest(el, selector, self = false) {
 const FormattedTextEditor = (props) => {
   const {contentRef} = props
 
-  const [handleFootnote, setHandleFootnote] = useState(() => {})
-  const [handleEndnote, setHandleEndnote] = useState(() => {})
-
   const toolbarOptions = {
     container: [
       [{'header': [false, 1, 2, 3, 4]}],
@@ -61,8 +58,6 @@ const FormattedTextEditor = (props) => {
       ['footnote', 'endnote', 'import_docx'],
     ],
     handlers: {
-      'footnote': handleFootnote,
-      'endnote': handleEndnote,
       'import_docx': importDocxCallback(),
     }
   }
@@ -149,7 +144,6 @@ const FormattedTextEditor = (props) => {
 
   useEffect(() => {
     if (!editor) return
-    renderNotes();
     // Initialize the note editor
     setNoteEditor(new Quill(`#${uid}-noteEditorInstance`, {
       modules: {
@@ -225,26 +219,6 @@ const FormattedTextEditor = (props) => {
 
     noteEditor.on('text-change', function (delta, oldDelta, source) {
       setNoteText(noteEditor.root.innerHTML);
-    })
-
-    setHandleFootnote(() => () => {
-      const range = editor.getSelection();
-      prompt(range)
-      if (range) {
-        let value = prompt(Translations.messages['catalog_admin.fields.text_option_inputs.enter_footnote']);
-        if (value) editor.insertEmbed(range.index, "footnote", value, "user");
-      }
-      renderNotes();
-    })
-
-    setHandleEndnote(() => () => {
-      const range = editor.getSelection();
-      prompt(range)
-      if (range) {
-        let value = prompt(Translations.messages['catalog_admin.fields.text_option_inputs.enter_endnote']);
-        if (value) editor.insertEmbed(range.index, "endnote", value, "user");
-      }
-      renderNotes();
     })
   }, [noteEditor])
 
