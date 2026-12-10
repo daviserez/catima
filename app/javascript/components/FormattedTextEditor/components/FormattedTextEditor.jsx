@@ -42,8 +42,7 @@ const FormattedTextEditor = (props) => {
   const [noteLabel, setNoteLabel] = useState('')
   const [noteElement, setNoteElement] = useState(null)
   const [noteText, setNoteText] = useState('')
-  const [noteDialogDisplay, setNoteDialogDisplay] = useState('none')
-  const [mainEditorDisplay, setMainEditorDisplay] = useState('block')
+  const [isEditingNote, setIsEditingNote] = useState(false)
   const [importError, setImportError] = useState(null)
   const [footnoteRenderer, setFootnoteRenderer] = useState()
   const [endnoteRenderer, setEndnoteRenderer] = useState()
@@ -314,8 +313,7 @@ const FormattedTextEditor = (props) => {
     setNoteLabel(lbl);
     setNoteElement(noteEl);
     setNoteText(noteHtml);
-    setNoteDialogDisplay('block');
-    setMainEditorDisplay('none');
+    setIsEditingNote(true);
     noteEditor.setText('');
     noteEditor.clipboard.dangerouslyPasteHTML(noteHtml);
   }
@@ -323,8 +321,7 @@ const FormattedTextEditor = (props) => {
   function saveNote(e) {
     e.preventDefault()
     noteElement.setAttribute('data-note', noteText);
-    setNoteDialogDisplay('none');
-    setMainEditorDisplay('block');
+    setIsEditingNote(false);
   }
 
   return (
@@ -338,7 +335,7 @@ const FormattedTextEditor = (props) => {
             <button type="button" className="btn-close" aria-label="Close" onClick={() => setImportError(null)}></button>
           </div>
         )}
-        <div id={uid + '-noteEditor'} className="noteEditor" style={{'display': noteDialogDisplay}}>
+        <div id={uid + '-noteEditor'} className="noteEditor" style={{'display': isEditingNote ? 'block' : 'none'}}>
           <label>{noteLabel}</label><br/>
           <div id={uid + '-noteEditorInstance'}></div>
           <br/>
@@ -347,7 +344,7 @@ const FormattedTextEditor = (props) => {
           </span>
 
         </div>
-        <div style={{'display': mainEditorDisplay}}>
+        <div style={{'display': isEditingNote ? 'none' : 'block'}}>
           <div id={uid}></div>
         </div>
       </div>
