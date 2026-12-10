@@ -48,10 +48,10 @@ const GeoBounds = (props) => {
     let field_bounds = boundsProps;
     let b = [[], []];
 
-    if (field_bounds.xmin) b[0][1] = field_bounds.xmin;
-    if (field_bounds.ymin) b[0][0] = field_bounds.ymin;
-    if (field_bounds.xmax) b[1][1] = field_bounds.xmax;
-    if (field_bounds.ymax) b[1][0] = field_bounds.ymax;
+    if (field_bounds.xmin != null) b[0][1] = field_bounds.xmin;
+    if (field_bounds.ymin != null) b[0][0] = field_bounds.ymin;
+    if (field_bounds.xmax != null) b[1][1] = field_bounds.xmax;
+    if (field_bounds.ymax != null) b[1][0] = field_bounds.ymax;
 
     return b;
   }
