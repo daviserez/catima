@@ -204,7 +204,7 @@ class Field::ChoiceSet < Field
         name: choice_set.name,
         uuid: choice_set.uuid,
         id: choice_set.id,
-        format: choice_set.format.to_json,
+        format: choice_set.format,
         multiple: multiple?,
         allowBC: choice_set.allow_bc,
         active: choice_set.not_deactivated? && choice_set.not_deleted?,
