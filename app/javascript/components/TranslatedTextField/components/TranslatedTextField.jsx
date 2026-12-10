@@ -5,13 +5,11 @@ import React, {useState, useEffect} from 'react';
 const TranslatedTextField = (props) => {
   const {
     updateMenuItem,
-    input: inputProps,
-    locales: localesProps,
+    input,
+    locales,
     disabled
   } = props
 
-  const [input, setInput] = useState(inputProps)
-  const [locales, setLocales] = useState(localesProps)
   const [initVal, setInitVal] = useState()
   const [value, setValue] = useState()
   const [state, setState] = useState({disabled: disabled ? 'disabled' : ''});
@@ -19,7 +17,7 @@ const TranslatedTextField = (props) => {
   useEffect(() => {
     setValue(_inputValue())
     let initialValue = {};
-    localesProps.forEach(l => {
+    locales.forEach(l => {
       initialValue[l] = ''
     })
     setInitVal(initialValue)
@@ -30,7 +28,7 @@ const TranslatedTextField = (props) => {
     if (val == '' || val == null || val == '{}') {
       return function () {
         let initialValue = {};
-        localesProps.forEach(l => {
+        locales.forEach(l => {
           initialValue[l] = ''
         })
         return initialValue
