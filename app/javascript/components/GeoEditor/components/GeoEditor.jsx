@@ -76,12 +76,7 @@ const GeoEditor = (props) => {
       let data = $(input).val()
 
       if (data) {
-        setFeatureCollection(
-          JSON.parse(
-            (data === '' || data == null) ?
-                JSON.stringify(featureCollectionObject) : data
-          )
-        )
+        setFeatureCollection(JSON.parse(data))
       }
     }
   }, [input])
