@@ -311,11 +311,13 @@ const GeoEditor = (props) => {
   }
 
   function _showMarkerEditPane(lat, lng) {
-    setState({
-      ...state,
+    // Called from Leaflet handlers registered once: use a functional
+    // update rather than the state of the render that registered them.
+    setState(s => ({
+      ...s,
       selectedMarkerLatitude: lat.toFixed(8),
       selectedMarkerLongitude: lng.toFixed(8)
-    })
+    }))
     document.getElementById(editMarkerPaneId).style.display = 'block';
   }
 
@@ -323,11 +325,11 @@ const GeoEditor = (props) => {
     document.getElementById(editMarkerPaneId).style.display = 'none';
   }
 
-  function _updatePositionOfSelectedMarker() {
+  function _updatePositionOfSelectedMarker(latitude, longitude) {
     if (selectedMarker == null) return;
 
-    let lat = parseFloat(state.selectedMarkerLatitude);
-    let lng = parseFloat(state.selectedMarkerLongitude);
+    let lat = parseFloat(latitude);
+    let lng = parseFloat(longitude);
 
     if (isNaN(lat) || isNaN(lng)) return;
 
@@ -335,21 +337,17 @@ const GeoEditor = (props) => {
   }
 
   function _handleChangeLatitude(e) {
-    setState({
-      ...state,
-      selectedMarkerLatitude: e.target.value
-    });
+    const latitude = e.target.value;
+    setState(s => ({...s, selectedMarkerLatitude: latitude}));
 
-    _updatePositionOfSelectedMarker();
+    _updatePositionOfSelectedMarker(latitude, state.selectedMarkerLongitude);
   }
 
   function _handleChangeLongitude(e) {
-    setState({
-      ...state,
-      selectedMarkerLongitude: e.target.value
-    });
+    const longitude = e.target.value;
+    setState(s => ({...s, selectedMarkerLongitude: longitude}));
 
-    _updatePositionOfSelectedMarker();
+    _updatePositionOfSelectedMarker(state.selectedMarkerLatitude, longitude);
   }
 
   return (
@@ -357,9 +355,9 @@ const GeoEditor = (props) => {
          style={isValid ? {} : {border: '2px solid #f00'}}>
       <div id={mapId} style={{height: state.mapHeight}}></div>
       <div id={editMarkerPaneId} className="geo-edit-pane" style={{display: "none"}}>
-        <label>Latitude: <input onKeyUp={_handleChangeLatitude} onChange={_handleChangeLatitude}
+        <label>Latitude: <input onChange={_handleChangeLatitude}
                                 value={state.selectedMarkerLatitude}/></label>
-        <label>&nbsp;Longitude: <input onKeyUp={_handleChangeLongitude} onChange={_handleChangeLongitude}
+        <label>&nbsp;Longitude: <input onChange={_handleChangeLongitude}
                                        value={state.selectedMarkerLongitude}/></label>
       </div>
     </div>
