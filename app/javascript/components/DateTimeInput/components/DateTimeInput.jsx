@@ -15,9 +15,9 @@ const DateTimeInput = (props) => {
   } = props
 
   const [state, setState] = useState(false)
-  const [date, setDate] = useState(getData())
-  const [granularity, setGranularity] = useState(getFieldOptions().format)
+  const [date] = useState(getData())
   const [isRequired, setIsRequired] = useState(false)
+  const granularity = getFieldOptions().format
 
   useEffect(() => {
     if (document.querySelector(input) !== null) {
@@ -40,7 +40,6 @@ const DateTimeInput = (props) => {
 
   let dateValid = isCurrentFormatValid();
   let errorStl = dateValid ? {} : {border: "2px solid #f00"};
-  let fmt = getFieldOptions().format;
 
   function _handleChangeDay(e) {
     let v = parseInt(e.target.value);
@@ -171,12 +170,12 @@ const DateTimeInput = (props) => {
                    onChange={_handleChangeBC()}/>
           </div>
         ) : null}
-        {fmt.includes('D') ? (
+        {granularity.includes('D') ? (
           <input style={errorStl} type="number" min="0" max="31" className="input-2 form-control" value={state.D}
                  onChange={_handleChangeDay}/>
         ) : null
         }
-        {fmt.includes('M') ? (
+        {granularity.includes('M') ? (
           <select style={errorStl} className="form-select" value={state.M} onChange={_handleChangeMonth}>
             <option value=""></option>
             <option value="1">
@@ -217,23 +216,23 @@ const DateTimeInput = (props) => {
             </option>
           </select>) : null
         }
-        {fmt.includes('Y') ? (
+        {granularity.includes('Y') ? (
           <input style={errorStl} type="number" min={preventNegativeInput ? "0" : ""}
                  className="input-4 margin-right form-control" value={state.Y}
                  onChange={_handleChangeYear}/>
         ) : null
         }
-        {fmt.includes('h') ? (
+        {granularity.includes('h') ? (
           <input style={errorStl} min="0" max="23" type="number" className="input-2 form-control" value={state.h}
                  onChange={_handleChangeHours}/>
         ) : null
         }
-        {fmt.includes('m') ? (
+        {granularity.includes('m') ? (
           <input style={errorStl} min="0" max="59" type="number" className="input-2 form-control" value={state.m}
                  onChange={_handleChangeMinutes}/>
         ) : null
         }
-        {fmt.includes('s') ? (
+        {granularity.includes('s') ? (
           <input style={errorStl} min="0" max="59" type="number" className="input-2 form-control" value={state.s}
                  onChange={_handleChangeSeconds}/>
         ) : null
