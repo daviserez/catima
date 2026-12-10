@@ -16,19 +16,10 @@ const ChoiceSetInput = (props) => {
     componentPolicies
   } = props
 
-  const [isValid, setIsValid] = useState(Validation.isValid(
-      req,
-      input
-  ))
   const isActive = choiceSet.active
 
   function setData(d) {
     getInput().val(JSON.stringify(d));
-    setIsValid(Validation.isValid(
-            req,
-            input
-        )
-    )
   }
 
   function getInput() {
@@ -41,7 +32,7 @@ const ChoiceSetInput = (props) => {
 
   return (
       <div>
-        <div key={choiceSet.fetchUrl} className="mb-1">
+        <div className="mb-1">
           <RenderChoiceSetInput
               locales={locales}
               setData={setData}
@@ -82,7 +73,6 @@ const RenderChoiceSetInput = (props) => {
   const [loadingMessage, setLoadingMessage] = useState(Translations.messages['loading'])
   const noOptionsMessage = Translations.messages['no_options']
   const placeHolderMessage = Translations.messages['select_placeholder']
-  const [optionsList, setOptionsList] = useState([])
   const [modalIndex, setModalIndex] = useState(1)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -166,13 +156,10 @@ const RenderChoiceSetInput = (props) => {
     }
 
     const res = await axios.get(`${choiceSet.fetchUrl}&search=${search}&page=${page}`)
-    const options = res.data.choices.map(choice => _getJSONFilter(choice))
-
     setLoadingMessage(res.data.loading_message)
-    setOptionsList(options)
 
     return {
-      options: options,
+      options: res.data.choices.map(choice => _getJSONFilter(choice)),
       hasMore: res.data.hasMore,
       additional: {
         page: page + 1,
@@ -205,7 +192,6 @@ const RenderChoiceSetInput = (props) => {
                   name="choices"
                   value={selectedChoices.value}
                   onChange={selectChoice}
-                  options={optionsList}
               />
             </div>
           </div>
