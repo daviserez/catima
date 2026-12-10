@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import ReactSelect from 'react-select';
 import striptags from 'striptags';
 import LoadingDots from '../../StyleControl/components/LoadingDots';
-import Validation from '../modules/validation';
 import Translations from '../../Translations/components/Translations';
 import { loadingDotsStyle } from '../modules/styles';
 
@@ -36,6 +35,7 @@ const MultiReferenceEditor = (props) => {
 
   const searchTimer = useRef(null);
   const editorId = `${srcRef}-editor`;
+  const isValid = !req || selectedItems.length > 0;
 
   // Memoized filter options
   const filterOptions = useMemo(() =>
@@ -76,7 +76,7 @@ const MultiReferenceEditor = (props) => {
     });
   }, [selectedItems, selectedSearch, selectedFilter, getItemName]);
 
-  // Save to DOM and validate
+  // Save to DOM
   useEffect(() => {
     const domElement = document.getElementById(srcRef);
     if (domElement) {
@@ -178,7 +178,7 @@ const MultiReferenceEditor = (props) => {
   return (
     <div
       className="multiple-reference-container"
-      style={Validation.getStyle(req, srcRef, 'MultiReferenceEditor')}
+      style={isValid ? {} : {border: '2px solid #f00'}}
     >
       <div id={editorId} className="wrapper">
         {/* Available References */}
