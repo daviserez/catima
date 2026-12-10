@@ -20,29 +20,6 @@ import axios from 'axios';
 
 const Delta = Quill.import('delta');
 
-// Function to return closest element based on a selector.
-// If self attribute is true, search is also applied to the element itself
-function closest(el, selector, self = false) {
-  let matchesFn;
-  ['matches', 'webkitMatchesSelector', 'mozMatchesSelector', 'msMatchesSelector', 'oMatchesSelector'].some(function (fn) {
-    if (typeof document.body[fn] == 'function') {
-      matchesFn = fn;
-      return true;
-    }
-    return false;
-  })
-  if (self && el[matchesFn](selector)) return el;
-  let parent;
-  while (el) {
-    parent = el.parentElement;
-    if (parent && parent[matchesFn](selector)) {
-      return parent;
-    }
-    el = parent;
-  }
-  return null;
-}
-
 const FormattedTextEditor = (props) => {
   const {contentRef} = props
 
@@ -323,14 +300,13 @@ const FormattedTextEditor = (props) => {
     }
   }
 
+  // The listeners are set on the note span itself, so currentTarget is the note.
   function handleFootnoteClick(e) {
-    const footnoteEl = closest(e.target, '.footnote');
-    editNote(footnoteEl, Translations.messages['catalog_admin.fields.text_option_inputs.edit_footnote']);
+    editNote(e.currentTarget, Translations.messages['catalog_admin.fields.text_option_inputs.edit_footnote']);
   }
 
   function handleEndnoteClick(e) {
-    const endnoteEl = closest(e.target, '.endnote');
-    editNote(endnoteEl, Translations.messages['catalog_admin.fields.text_option_inputs.edit_endnote']);
+    editNote(e.currentTarget, Translations.messages['catalog_admin.fields.text_option_inputs.edit_endnote']);
   }
 
   function editNote(noteEl, lbl) {
