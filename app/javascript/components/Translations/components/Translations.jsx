@@ -6,7 +6,7 @@ const Translations = (props) => {}
 
 Translations.messages = translations[document.querySelector('html').getAttribute('lang')] || defaultMessages;
 
-Translations.month_names = Translations.month_names || [
+Translations.month_names = [
     Translations.messages["month_names.january"] ?? 'January',
     Translations.messages["month_names.february"] ?? 'February',
     Translations.messages["month_names.march"] ?? 'March',
