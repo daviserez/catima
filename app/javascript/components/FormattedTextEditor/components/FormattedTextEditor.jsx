@@ -1,5 +1,5 @@
 import 'es6-shim';
-import React, {useState, useEffect, useId} from 'react';
+import React, {useState, useEffect, useId, useRef} from 'react';
 import Translations from '../../Translations/components/Translations';
 
 import Quill from 'quill';
@@ -35,6 +35,12 @@ const FormattedTextEditor = (props) => {
       ['footnote', 'endnote', 'import_docx'],
     ],
     handlers: {
+      'footnote': newNoteHandler(
+        'footnote', Translations.messages['catalog_admin.fields.text_option_inputs.enter_footnote']
+      ),
+      'endnote': newNoteHandler(
+        'endnote', Translations.messages['catalog_admin.fields.text_option_inputs.enter_endnote']
+      ),
       'import_docx': importDocxCallback(),
     }
   }
@@ -43,11 +49,14 @@ const FormattedTextEditor = (props) => {
   const [noteElement, setNoteElement] = useState(null)
   const [noteText, setNoteText] = useState('')
   const [isEditingNote, setIsEditingNote] = useState(false)
+  // The note being created ({type, index, length}), or null when editing one
+  const [newNote, setNewNote] = useState(null)
   const [importError, setImportError] = useState(null)
   const [footnoteRenderer, setFootnoteRenderer] = useState()
   const [endnoteRenderer, setEndnoteRenderer] = useState()
   const [editor, setEditor] = useState()
   const [noteEditor, setNoteEditor] = useState()
+  const noteEditorRef = useRef(null)
   const uid = `quill-${useId()}`
 
   useEffect(() => {
@@ -121,7 +130,7 @@ const FormattedTextEditor = (props) => {
   useEffect(() => {
     if (!editor) return
     // Initialize the note editor
-    setNoteEditor(new Quill(`#${uid}-noteEditorInstance`, {
+    const quill = new Quill(`#${uid}-noteEditorInstance`, {
       modules: {
         clipboard: true,
         toolbar: {
@@ -132,7 +141,9 @@ const FormattedTextEditor = (props) => {
         }
       },
       theme: 'snow',
-    }))
+    })
+    noteEditorRef.current = quill
+    setNoteEditor(quill)
 
     setFootnoteRenderer(Noties(
       function () {
@@ -243,6 +254,21 @@ const FormattedTextEditor = (props) => {
     return el.innerHTML;
   }
 
+  // Opens the note dialog to create a footnote or an endnote at the cursor.
+  // Quill reads the toolbar handlers once, when the editor is created, so
+  // this one must not depend on the render it comes from: it only uses
+  // this.quill (the main editor), a ref and state setters.
+  function newNoteHandler(type, label) {
+    return function () {
+      const range = this.quill.getSelection(true);
+      setNewNote({type, index: range.index, length: range.length});
+      setNoteLabel(label);
+      setNoteElement(null);
+      noteEditorRef.current.setText('');
+      setIsEditingNote(true);
+    };
+  }
+
   // Function to trigger the file selection dialog based on a hidden file input
   function importDocxCallback() {
     return function () {
@@ -310,6 +336,7 @@ const FormattedTextEditor = (props) => {
 
   function editNote(noteEl, lbl) {
     const noteHtml = noteEl.getAttribute('data-note');
+    setNewNote(null);
     setNoteLabel(lbl);
     setNoteElement(noteEl);
     setNoteText(noteHtml);
@@ -320,7 +347,22 @@ const FormattedTextEditor = (props) => {
 
   function saveNote(e) {
     e.preventDefault()
-    noteElement.setAttribute('data-note', noteText);
+    if (newNote) {
+      // Like Quill's own prompt, insert nothing for an empty note, and
+      // replace the selected text with the note.
+      if (noteEditor.getText().trim() !== '') {
+        editor.updateContents(
+          new Delta()
+            .retain(newNote.index)
+            .delete(newNote.length)
+            .insert({[newNote.type]: noteText}),
+          Quill.sources.USER
+        );
+      }
+      setNewNote(null);
+    } else {
+      noteElement.setAttribute('data-note', noteText);
+    }
     setIsEditingNote(false);
   }
 
