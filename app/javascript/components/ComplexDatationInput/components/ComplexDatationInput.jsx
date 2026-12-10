@@ -1,6 +1,6 @@
 import 'es6-shim';
 import PropTypes from 'prop-types';
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState, useEffect, useRef, useId} from 'react';
 import Translations from '../../Translations/components/Translations';
 import { AsyncPaginate } from 'react-select-async-paginate';
 import axios from "axios";
@@ -20,6 +20,7 @@ const ComplexDatationInput = (props) => {
     errors
   } = props
 
+  const uid = useId()
   const choiceData = useRef(choiceSets.map(c => c.selectedChoicesValue.map(s => s.value.toString())))
 
   const [fromState, setFromState] = useState(false)
@@ -59,11 +60,11 @@ const ComplexDatationInput = (props) => {
           allowedFormats.map((allowedFormat, idx) => (
               <div className="form-check" key={`allowedFormat-${idx}`}>
                 <input className="form-check-input" type="radio" name={`allowedFormat${fieldUuid}`}
-                       id={`allowedFormat-${idx}`}
+                       id={`${uid}-allowedFormat-${idx}`}
                        checked={selectedFormat === allowedFormat}
                        onChange={() => setSelectedFormatAndUpdateData(allowedFormat)}/>
                 <label className="form-check-label"
-                       htmlFor={`allowedFormat-${idx}`}>{Translations.messages[`catalog_admin.fields.complex_datation_option_inputs.${allowedFormat}`]}</label>
+                       htmlFor={`${uid}-allowedFormat-${idx}`}>{Translations.messages[`catalog_admin.fields.complex_datation_option_inputs.${allowedFormat}`]}</label>
               </div>
           ))
       )
@@ -214,8 +215,8 @@ const ComplexDatationInput = (props) => {
           {allowBC ? (
               <div className="form-check d-inline-block me-4">
                 <label className="form-check-label"
-                       htmlFor={`bcCheck-${input}`}>{Translations.messages['catalog_admin.fields.complex_datation_option_inputs.BC']}</label>
-                <input type="checkbox" value={true} className="form-check-input" id={`bcCheck-${input}`}
+                       htmlFor={`${uid}-bc-${input}`}>{Translations.messages['catalog_admin.fields.complex_datation_option_inputs.BC']}</label>
+                <input type="checkbox" value={true} className="form-check-input" id={`${uid}-bc-${input}`}
                        checked={input === 'from' ? fromState.BC : toState.BC}
                        onChange={_handleChangeBC(input)}/>
               </div>

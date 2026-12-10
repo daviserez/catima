@@ -1,6 +1,6 @@
 import 'es6-shim';
 import PropTypes from 'prop-types';
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useId} from 'react';
 import Translations from '../../Translations/components/Translations';
 
 const EMPTY_PARTS = {Y: "", M: "", D: "", h: "", m: "", s: ""};
@@ -14,6 +14,7 @@ const DateTimeInput = (props) => {
     errors
   } = props
 
+  const uid = useId()
   const [state, setState] = useState(false)
   const [date] = useState(getData())
   const [isRequired, setIsRequired] = useState(false)
@@ -130,8 +131,8 @@ const DateTimeInput = (props) => {
         {allowBC ? (
           <div className="form-check d-inline-block me-4">
             <label className="form-check-label"
-                   htmlFor={`bcCheck`}>{Translations.messages['catalog_admin.fields.complex_datation_option_inputs.BC']}</label>
-            <input type="checkbox" value={true} className="form-check-input" id={`bcCheck`}
+                   htmlFor={`${uid}-bc`}>{Translations.messages['catalog_admin.fields.complex_datation_option_inputs.BC']}</label>
+            <input type="checkbox" value={true} className="form-check-input" id={`${uid}-bc`}
                    checked={state.BC}
                    onChange={_handleChangeBC()}/>
           </div>
