@@ -183,8 +183,6 @@ const Line = (props) => {
   const emptyCount = useRef(0)
 
   useEffect(() => {
-    axios.defaults.headers.common["X-CSRF-Token"] = (document.querySelector("meta[name=csrf-token]") || {}).content;
-    axios.defaults.headers.common["X-Requested-With"] = 'XMLHttpRequest';
     fetchItems(currentPage)
   }, [])
 
@@ -206,7 +204,12 @@ const Line = (props) => {
   async function fetchItems(page) {
     setIsFetching(true)
     const separator = url.includes('?') ? '&' : '?';
-    let {data: {items: newItems}} = await axios.get(url + separator + `page=${page}`);
+    let {data: {items: newItems}} = await axios.get(url + separator + `page=${page}`, {
+      headers: {
+        "X-CSRF-Token": (document.querySelector("meta[name=csrf-token]") || {}).content,
+        "X-Requested-With": 'XMLHttpRequest',
+      }
+    });
     setCurrentPage(page)
 
     let newGroupedItems = {...groupedItems}
