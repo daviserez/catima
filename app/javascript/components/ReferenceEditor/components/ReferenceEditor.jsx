@@ -1,5 +1,5 @@
 import React, {useState, useLayoutEffect} from 'react';
-import axios from 'axios';
+import axiosWithRetry from '../../Http/modules/axiosWithRetry';
 import SingleReferenceEditor from './SingleReferenceEditor';
 import MultiReferenceEditor from './MultiReferenceEditor';
 
@@ -31,26 +31,8 @@ const ReferenceEditor = (props) => {
       retry: 3,
       retryDelay: 1000,
     };
-    // Retry failed requests
-    axios.interceptors.response.use(undefined, (err) => {
-      let config = err.config;
-      if (!config || !config.retry) return Promise.reject(err);
-      config.__retryCount = config.__retryCount || 0;
-      if (config.__retryCount >= config.retry) {
-        return Promise.reject(err);
-      }
-      config.__retryCount += 1;
-      let backoff = new Promise(function (resolve) {
-        setTimeout(function () {
-          resolve();
-        }, config.retryDelay || 1);
-      });
-      return backoff.then(function () {
-        return axios(config);
-      });
-    });
 
-    axios.get(`/react/${catalog}/${locale}/${itemType}?page=1`, config).then(res => {
+    axiosWithRetry.get(`/react/${catalog}/${locale}/${itemType}?page=1`, config).then(res => {
       if (!isCancelled.current) {
         setSearchPlaceholder(res.data.search_placeholder)
         setSelectPlaceholder(res.data.select_placeholder)

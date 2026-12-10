@@ -7,12 +7,6 @@ import Translations from "../../Translations/components/Translations";
 import ChildChoicesElement from './partials/ChildChoicesElement';
 import ActionButtons from './partials/ActionButtons';
 
-// Default configuration for HTTP requests.
-const HTTP_CONFIG = {
-  retry: 3,
-  retryDelay: 1000,
-};
-
 const getCategoryOptions = (itemData, locale) => {
   return itemData?.map(item => ({
     value: item.uuid,
@@ -162,7 +156,7 @@ const ChoiceSet = (props) => {
 
     try {
       const url = `/react/${catalog}/${locale}/categories/${category.choiceSetId}/${category.value}`;
-      const response = await axios.get(url, HTTP_CONFIG);
+      const response = await axios.get(url);
       const { data } = response;
 
       const formatOption = data.inputOptions?.find(option => option && 'format' in option);

@@ -1,7 +1,7 @@
 import 'es6-shim';
 import PropTypes from "prop-types";
 import React, {useState, useEffect} from 'react';
-import axios from 'axios';
+import axiosWithRetry from '../../Http/modules/axiosWithRetry';
 import {
   MapContainer,
   FeatureGroup,
@@ -155,7 +155,7 @@ const GeoViewer = (props) => {
       retryDelay: 1000,
     };
 
-    axios.get('/react/' + catalog + '/' + locale + '/items/' + fid + '.json', config)
+    axiosWithRetry.get('/react/' + catalog + '/' + locale + '/items/' + fid + '.json', config)
       .then(res => {
         marker._popup.setContent(res.data.views.map_popup);
       })
@@ -165,25 +165,6 @@ const GeoViewer = (props) => {
         );
         console.log(error.message);
       });
-
-    // Retry failed requests
-    axios.interceptors.response.use(undefined, (err) => {
-      let config = err.config;
-      if(!config || !config.retry) return Promise.reject(err);
-      config.__retryCount = config.__retryCount || 0;
-      if(config.__retryCount >= config.retry) {
-        return Promise.reject(err);
-      }
-      config.__retryCount += 1;
-      let backoff = new Promise(function(resolve) {
-        setTimeout(function() {
-          resolve();
-        }, config.retryDelay || 1);
-      });
-      return backoff.then(function() {
-        return axios(config);
-      });
-    });
   }
 
   function renderLayer() {
