@@ -119,7 +119,9 @@ const GeoViewer = (props) => {
   function center(){
     const minmax = bbox();
 
-    return [ (minmax[0] + minmax[1]) / 2, (minmax[2] + minmax[3]) / 2 ];
+    // bbox() is [xmin, xmax, ymin, ymax], x being the longitude, while
+    // Leaflet expects [lat, lng].
+    return [ (minmax[2] + minmax[3]) / 2, (minmax[0] + minmax[1]) / 2 ];
   }
 
   function bbox(){
