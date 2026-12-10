@@ -2,7 +2,6 @@ import React, {useState, useEffect, useMemo} from 'react';
 import { AsyncPaginate } from 'react-select-async-paginate';
 import striptags from 'striptags';
 import ReactSelect from 'react-select';
-import Validation from '../modules/validation';
 
 const SingleReferenceEditor = (props) => {
   const {
@@ -18,9 +17,7 @@ const SingleReferenceEditor = (props) => {
     filterPlaceholder
   } = props
 
-  const [selectedItem, setSelectedItem] = useState(null)
   const [selectedFilter, setSelectedFilter] = useState(null)
-  const [isValid, setIsValid] = useState(Validation.isValid(req, srcRef, 'SingleReferenceEditor'))
 
   const editorId = `${srcRef}-editor`;
   const filterId = `${srcRef}-filters`;
@@ -37,19 +34,17 @@ const SingleReferenceEditor = (props) => {
     label: getItemName(item)
   });
 
+  const [selectedItem, setSelectedItem] = useState(() =>
+    selectedReference?.length === 1 ? getJSONItem(selectedReference[0]) : null
+  )
+  const isValid = !req || !!selectedItem?.value
+
   const filterOptions = useMemo(() =>
     fields
       .filter(field => field.human_readable)
       .map(field => ({value: field.slug, label: field.name})),
     [fields]
   );
-
-  // Initialize selected item
-  useEffect(() => {
-    if (selectedReference?.length === 1) {
-      setSelectedItem(getJSONItem(selectedReference[0]));
-    }
-  }, [selectedReference]);
 
   // Update selected item when filter changes
   useEffect(() => {
@@ -64,9 +59,8 @@ const SingleReferenceEditor = (props) => {
     if (domElement) {
       const value = selectedItem?.value ? JSON.stringify(selectedItem.value) : '';
       domElement.value = value;
-      setIsValid(Validation.isValid(req, srcRef, 'SingleReferenceEditor'));
     }
-  }, [selectedItem, req, srcRef]);
+  }, [selectedItem, srcRef]);
 
   const handleSelectItem = (item, event) => {
     if (!event || event.action !== "pop-value" || !req) {
@@ -108,7 +102,7 @@ const SingleReferenceEditor = (props) => {
 
   return (
     <div className="input-group single-reference-container"
-         style={Validation.getStyle(req, srcRef, 'SingleReferenceEditor')}
+         style={isValid ? {} : {border: '2px solid #f00'}}
     >
       <AsyncPaginate
         key={selectedFilter?.value || 'no-filter'} // Force re-render when filter changes
