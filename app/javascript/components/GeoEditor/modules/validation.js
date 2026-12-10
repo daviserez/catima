@@ -29,10 +29,6 @@ class Validation {
 
     return isValid;
   }
-
-  static getStyle(isRequired, reference) {
-    return this.isValid(isRequired, reference) ? {} : { border: "2px solid #f00" };
-  }
 }
 
 export default Validation;

@@ -48,7 +48,7 @@ const GeoEditor = (props) => {
   })
   const [mapId, setMapId] = useState()
   const [editMarkerPaneId, setEditMarkerPaneId] = useState()
-  const [isValid, setIsValid] = useState(Validation.isValid(
+  const [isValid, setIsValid] = useState(() => Validation.isValid(
       requiredProps,
       input
   ))
@@ -354,7 +354,7 @@ const GeoEditor = (props) => {
 
   return (
     <div className="geoEditor"
-         style={Validation.getStyle(requiredProps, input)}>
+         style={isValid ? {} : {border: '2px solid #f00'}}>
       <div id={mapId} style={{height: state.mapHeight}}></div>
       <div id={editMarkerPaneId} className="geo-edit-pane" style={{display: "none"}}>
         <label>Latitude: <input onKeyUp={_handleChangeLatitude} onChange={_handleChangeLatitude}
