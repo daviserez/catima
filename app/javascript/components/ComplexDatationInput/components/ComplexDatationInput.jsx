@@ -388,7 +388,7 @@ const RenderChoiceSetInput = (props) => {
 
   const [selectedChoices, setSelectedChoices] = useState({value: choiceSet.selectedChoicesValue})
 
-  const [loadingMessage, setLoadingMessage] = useState(Translations.messages['active_record.loading'])
+  const [loadingMessage, setLoadingMessage] = useState(Translations.messages['loading'])
   const [modalIndex, setModalIndex] = useState(1)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -681,7 +681,7 @@ const ModalForm = (props) => {
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-secondary"
                         data-bs-dismiss="modal">{Translations.messages['cancel']}</button>
-                <input type="submit" name="commit" value={Translations.messages['.create']}
+                <input type="submit" name="commit" value={Translations.messages['create']}
                        className="btn btn-success" data-disable-with={Translations.messages['create']}/>
               </div>
             </form>
