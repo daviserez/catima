@@ -1,15 +1,15 @@
 import 'es6-shim';
 import PropTypes from 'prop-types';
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import Translations from '../../Translations/components/Translations';
 import { AsyncPaginate } from 'react-select-async-paginate';
 import axios from "axios";
 import DateTimeInput from '../../DateTimeInput/components/DateTimeInput';
 
-const ComplexDatationInput = (props) => {
-  const defaultValues = {Y: "", M: "", D: "", h: "", m: "", s: ""};
-  const types = ["Y", "M", "h", "YM", "MD", "hm", "YMD", "hms", "MDh", "YMDh", "MDhm", "YMDhm", "MDhms", "YMDhms"];
+const EMPTY_PARTS = {Y: "", M: "", D: "", h: "", m: "", s: ""};
+const TYPES = ["Y", "M", "h", "YM", "MD", "hm", "YMD", "hms", "MDh", "YMDh", "MDhm", "YMDhm", "MDhms", "YMDhms"];
 
+const ComplexDatationInput = (props) => {
   const {
     input,
     locales,
@@ -20,7 +20,7 @@ const ComplexDatationInput = (props) => {
     errors
   } = props
 
-  const [choiceData, _setChoiceData] = useState(choiceSets.map(c => c.selectedChoicesValue.map(s => s.value.toString())))
+  const choiceData = useRef(choiceSets.map(c => c.selectedChoicesValue.map(s => s.value.toString())))
 
   const [fromState, setFromState] = useState(false)
   const [toState, setToState] = useState(false)
@@ -34,10 +34,8 @@ const ComplexDatationInput = (props) => {
   const allowBC = fieldOptions.allow_date_time_bc === '1'
 
   const setChoiceData = (index, value) => {
-    let data = choiceData
-    data[index] = value
-    _setChoiceData(data)
-    setData({...getData(), 'selected_choices': {value: data.flat()}})
+    choiceData.current[index] = value
+    setData({...getData(), 'selected_choices': {value: choiceData.current.flat()}})
   }
 
   const setSelectedFormatAndUpdateData = (format) => {
@@ -48,7 +46,7 @@ const ComplexDatationInput = (props) => {
       setData({
         ...getData(),
         'selected_format': format,
-        selected_choices: {value: choiceData.flat()},
+        selected_choices: {value: choiceData.current.flat()},
         from: {},
         to: {}
       })
@@ -79,14 +77,14 @@ const ComplexDatationInput = (props) => {
       setIsRequired(document.querySelector(input).getAttribute('data-field-required') == 'true')
     }
 
-    if (jQuery.isEmptyObject(getData()['from'])) return initData(defaultValues, getFieldOptions().format);
+    if (jQuery.isEmptyObject(getData()['from'])) return initData(EMPTY_PARTS, getFieldOptions().format);
   }, [])
 
   const dateFromGranularityAndDate = (input) => {
     let s = {}
     for (let i in granularity) {
       let k = granularity[i];
-      s[k] = date[input][k] || (defaultValues)[k];
+      s[k] = date[input][k] || EMPTY_PARTS[k];
     }
     s['BC'] = date[input]['BC'] || false
     return s
@@ -120,56 +118,13 @@ const ComplexDatationInput = (props) => {
   }
 
 
-  function _handleChangeDay(input) {
+  // An emptied field gives NaN, which passes the bounds check and becomes "".
+  function _handleChangePart(input, key, min = -Infinity, max = Infinity) {
     return function (e) {
       let v = parseInt(e.target.value);
-      if (v < 1 || v > 31) return;
+      if (v < min || v > max) return;
       if (isNaN(v)) v = "";
-      updateDateData(input, {D: v});
-    }
-  }
-
-  function _handleChangeMonth(input) {
-    return function (e) {
-      let v = parseInt(e.target.value);
-      if (v < 1 || v > 12) return;
-      if (isNaN(v)) v = "";
-      updateDateData(input, {M: v});
-    }
-  }
-
-  function _handleChangeYear(input) {
-    return function (e) {
-      let v = parseInt(e.target.value);
-      if (isNaN(v)) v = "";
-      updateDateData(input, {Y: v});
-    }
-  }
-
-  function _handleChangeHours(input) {
-    return function (e) {
-      let v = parseInt(e.target.value);
-      if (v < 0 || v > 23) return;
-      if (isNaN(v)) v = "";
-      updateDateData(input, {h: v});
-    }
-  }
-
-  function _handleChangeMinutes(input) {
-    return function (e) {
-      let v = parseInt(e.target.value);
-      if (v < 0 || v > 59) return;
-      if (isNaN(v)) v = "";
-      updateDateData(input, {m: v});
-    }
-  }
-
-  function _handleChangeSeconds(input) {
-    return function (e) {
-      let v = parseInt(e.target.value);
-      if (v < 0 || v > 59) return;
-      if (isNaN(v)) v = "";
-      updateDateData(input, {s: v});
+      updateDateData(input, {[key]: v});
     }
   }
 
@@ -229,9 +184,7 @@ const ComplexDatationInput = (props) => {
 
   function getAllowedFormats() {
     const granularity = getFieldOptions().format;
-    return types.filter(obj => {
-      if (granularity.includes(obj) || granularity == obj) return obj;
-    });
+    return TYPES.filter(obj => granularity.includes(obj));
   }
 
   function getCurrentFormat(input) {
@@ -270,12 +223,12 @@ const ComplexDatationInput = (props) => {
           {granularity.includes('D') ? (
               <input style={errorStl[input]} type="number" min="0" max="31" className="input-2 form-control"
                      value={input === 'from' ? fromState.D : toState.D}
-                     onChange={_handleChangeDay(input)}/>
+                     onChange={_handleChangePart(input, 'D', 1, 31)}/>
           ) : null
           }
           {granularity.includes('M') ? (
               <select style={errorStl[input]} className="form-select" value={input === 'from' ? fromState.M : toState.M}
-                      onChange={_handleChangeMonth(input)}>
+                      onChange={_handleChangePart(input, 'M', 1, 12)}>
                 <option value=""></option>
                 <option value="1">
                   {Translations.messages['catalog_admin.fields.date_time_option_inputs.months.january']}
@@ -319,25 +272,25 @@ const ComplexDatationInput = (props) => {
               <input style={errorStl[input]} className="input-4 margin-right form-control"
                      type="number" min="0"
                      value={input === 'from' ? fromState.Y : toState.Y}
-                     onChange={_handleChangeYear(input)}/>
+                     onChange={_handleChangePart(input, 'Y')}/>
           ) : null
           }
           {granularity.includes('h') ? (
               <input style={errorStl[input]} min="0" max="23" type="number" className="input-2 form-control"
                      value={input === 'from' ? fromState.h : toState.h}
-                     onChange={_handleChangeHours(input)}/>
+                     onChange={_handleChangePart(input, 'h', 0, 23)}/>
           ) : null
           }
           {granularity.includes('m') ? (
               <input style={errorStl[input]} min="0" max="59" type="number" className="input-2 form-control"
                      value={input === 'from' ? fromState.m : toState.m}
-                     onChange={_handleChangeMinutes(input)}/>
+                     onChange={_handleChangePart(input, 'm', 0, 59)}/>
           ) : null
           }
           {granularity.includes('s') ? (
               <input style={errorStl[input]} min="0" max="59" type="number" className="input-2 form-control"
                      value={input === 'from' ? fromState.s : toState.s}
-                     onChange={_handleChangeSeconds(input)}/>
+                     onChange={_handleChangePart(input, 's', 0, 59)}/>
           ) : null
           }
           <span className="text-muted">
