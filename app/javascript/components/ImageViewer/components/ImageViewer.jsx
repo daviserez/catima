@@ -21,7 +21,7 @@ const ImageViewer = (props) => {
           <img
             className="imageViewer"
             src={thumb}
-            alt={legends[idx]}
+            alt={legends[index]}
             onClick={() => {
               setIdx(index)
               setIsOpen(true)
