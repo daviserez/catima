@@ -38,13 +38,8 @@ const Container = (props) => {
   const [componentsList, setComponentsList] = useState([]);
   const ChildComponent = resolveComponent(childComponent);
 
-  let getNextId;
-  if (!externalGetNextId) {
-    const nextIdRef = useRef(0);
-    getNextId = () => nextIdRef.current++;
-  } else {
-    getNextId = externalGetNextId;
-  }
+  const nextIdRef = useRef(0);
+  const getNextId = externalGetNextId || (() => nextIdRef.current++);
 
   useEffect(() => {
     if (defaultValues && Object.values(defaultValues).length > 0) {
