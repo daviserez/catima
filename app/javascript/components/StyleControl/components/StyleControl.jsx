@@ -58,7 +58,7 @@ const StyleControl = (props) => {
 
   function setData(d) {
     const dobj = $.extend(getData(), d);
-    let s = JSON.parse(getInput().val() || {});
+    let s = JSON.parse(getInput().val() || '{}');
     if (element) {
       s[element] = dobj;
     } else {

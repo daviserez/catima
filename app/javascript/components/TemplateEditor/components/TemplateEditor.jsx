@@ -20,13 +20,13 @@ const TemplateEditor = (props) => {
   ];
 
   function _loadContent() {
-    let v = JSON.parse(document.getElementById(contentRef).value || {});
+    let v = JSON.parse(document.getElementById(contentRef).value || '{}');
     return v[locale] || '';
   }
 
   function _updateContent(html) {
     const el = document.getElementById(contentRef)
-    let v = JSON.parse(el.value || {});
+    let v = JSON.parse(el.value || '{}');
     v[locale] = html;
     el.value = JSON.stringify(v);
   }
