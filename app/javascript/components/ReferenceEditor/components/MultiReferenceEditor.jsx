@@ -238,6 +238,7 @@ const MultiReferenceEditor = (props) => {
         {/* Control Buttons */}
         <div className="referenceControls">
           <button
+            type="button"
             className={`btn btn-success ${!canSelectItems ? 'disabled' : ''}`}
             onClick={selectItems}
             disabled={!canSelectItems}
@@ -245,6 +246,7 @@ const MultiReferenceEditor = (props) => {
             <i className="fa fa-arrow-right"></i>
           </button>
           <button
+            type="button"
             className={`btn btn-danger ${!canUnselectItems ? 'disabled' : ''}`}
             onClick={unselectItems}
             disabled={!canUnselectItems}
