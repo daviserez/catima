@@ -107,7 +107,7 @@ const ReferenceEditor = (props) => {
   }
 
   return (
-    <div id={this?.editorId ? this.editorId : 'id'} className="referenceEditor">
+    <div className="referenceEditor">
       {isLoading && <div className="loader"></div>}
       {renderEditor()}
     </div>
