@@ -1,6 +1,6 @@
 import 'es6-shim';
 import PropTypes from 'prop-types';
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 
 const TranslatedTextField = (props) => {
   const {
@@ -10,29 +10,21 @@ const TranslatedTextField = (props) => {
     disabled
   } = props
 
-  const [initVal, setInitVal] = useState()
-  const [value, setValue] = useState()
-  const [state, setState] = useState({disabled: disabled ? 'disabled' : ''});
+  // The hidden input is rendered by Rails before the component is mounted.
+  const [value, setValue] = useState(() => _inputValue())
 
-  useEffect(() => {
-    setValue(_inputValue())
-    let initialValue = {};
+  function _emptyValue() {
+    let emptyValue = {};
     locales.forEach(l => {
-      initialValue[l] = ''
+      emptyValue[l] = ''
     })
-    setInitVal(initialValue)
-  }, [])
+    return emptyValue
+  }
 
   function _inputValue() {
     let val = document.getElementById(input).value;
     if (val == '' || val == null || val == '{}') {
-      return function () {
-        let initialValue = {};
-        locales.forEach(l => {
-          initialValue[l] = ''
-        })
-        return initialValue
-      }();
+      return _emptyValue();
     }
     return JSON.parse(val);
   }
@@ -45,17 +37,18 @@ const TranslatedTextField = (props) => {
   }
 
   function updateMenuItemsDisabled(v) {
+    const emptyValue = _emptyValue()
     let menu_item_item_type_id = document.getElementById('menu_item_item_type_id')
     let menu_item_page_id = document.getElementById('menu_item_page_id')
     if (menu_item_item_type_id) {
-      if (JSON.stringify(orderObjectKeys(v)) == JSON.stringify(orderObjectKeys(initVal)) || JSON.stringify(orderObjectKeys(v)) === '{}') {
+      if (JSON.stringify(orderObjectKeys(v)) == JSON.stringify(orderObjectKeys(emptyValue)) || JSON.stringify(orderObjectKeys(v)) === '{}') {
         menu_item_item_type_id.removeAttribute('disabled')
       } else {
         menu_item_item_type_id.setAttribute('disabled', 'disabled')
       }
     }
     if (menu_item_page_id) {
-      if (JSON.stringify(orderObjectKeys(v)) == JSON.stringify(orderObjectKeys(initVal)) || JSON.stringify(orderObjectKeys(v)) === '{}') {
+      if (JSON.stringify(orderObjectKeys(v)) == JSON.stringify(orderObjectKeys(emptyValue)) || JSON.stringify(orderObjectKeys(v)) === '{}') {
         menu_item_page_id.removeAttribute('disabled')
       } else {
         menu_item_page_id.setAttribute('disabled', 'disabled')
@@ -75,14 +68,11 @@ const TranslatedTextField = (props) => {
 
   function _handleChange(e) {
     const locale = e.target.getAttribute('data-locale');
-    let v = value
-    v[locale] = e.target.value;
-    setValue(v)
-    setState({...state, name: e.target.value});
-    _save(v);
+    const newValue = {...value, [locale]: e.target.value};
+    setValue(newValue)
+    _save(newValue);
   }
 
-  if (!value) return ''
   return (
     <div className="translatedTextField">
       {locales.map((locale, i) =>
@@ -90,7 +80,7 @@ const TranslatedTextField = (props) => {
           <div key={i} className="input-group">
             {locales.length > 1 && <span className="input-group-text">{locale}</span>}
             <input className="form-control" data-locale={locale} type="text" value={value[locale]}
-                   onChange={_handleChange} disabled={state.disabled}/>
+                   onChange={_handleChange} disabled={!!disabled}/>
           </div>
         )
       )}
