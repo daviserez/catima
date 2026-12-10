@@ -31,13 +31,16 @@ const SingleReferenceEditor = (props) => {
 
   const getJSONItem = (item) => ({
     value: item.id,
-    label: getItemName(item)
+    label: getItemName(item),
+    item
   });
 
+  // The selected item itself, not its option: the option label depends
+  // on the current filter.
   const [selectedItem, setSelectedItem] = useState(() =>
-    selectedReference?.length === 1 ? getJSONItem(selectedReference[0]) : null
+    selectedReference?.length === 1 ? selectedReference[0] : null
   )
-  const isValid = !req || !!selectedItem?.value
+  const isValid = !req || !!selectedItem?.id
 
   const filterOptions = useMemo(() =>
     fields
@@ -46,25 +49,18 @@ const SingleReferenceEditor = (props) => {
     [fields]
   );
 
-  // Update selected item when filter changes
-  useEffect(() => {
-    if (selectedItem && selectedReference?.length === 1) {
-      setSelectedItem(getJSONItem(selectedReference[0]));
-    }
-  }, [selectedFilter]);
-
   // Save to DOM
   useEffect(() => {
     const domElement = document.getElementById(srcRef);
     if (domElement) {
-      const value = selectedItem?.value ? JSON.stringify(selectedItem.value) : '';
+      const value = selectedItem?.id ? JSON.stringify(selectedItem.id) : '';
       domElement.value = value;
     }
   }, [selectedItem, srcRef]);
 
-  const handleSelectItem = (item, event) => {
+  const handleSelectItem = (option, event) => {
     if (!event || event.action !== "pop-value" || !req) {
-      setSelectedItem(item || null);
+      setSelectedItem(option?.item || null);
     }
   };
 
@@ -118,7 +114,7 @@ const SingleReferenceEditor = (props) => {
         onChange={handleSelectItem}
         placeholder={searchPlaceholder}
         noOptionsMessage={noOptionsMessage}
-        value={selectedItem}
+        value={selectedItem ? getJSONItem(selectedItem) : null}
         additional={{ page: 1 }}
       />
       <div className="input-group-addon">
