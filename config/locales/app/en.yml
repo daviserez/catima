@@ -963,6 +963,7 @@ en:
         new_item: New %{item_type}
         create_item: Create %{item_type}
       reference_editor:
+        loading_error: Error. Unable to load the references.
         reference_editor_filter: "Filter..."
         reference_editor_search: "Search..."
         reference_editor_select: "Select..."

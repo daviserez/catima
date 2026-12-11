@@ -962,6 +962,7 @@ fr:
         new_item: Nouvelle fiche de type %{item_type}
         create_item: Créer fiche de type %{item_type}
       reference_editor:
+        loading_error: Erreur. Impossible de charger les références.
         reference_editor_filter: "Filtrer..."
         reference_editor_search: "Chercher..."
         reference_editor_select: "Choisir..."
