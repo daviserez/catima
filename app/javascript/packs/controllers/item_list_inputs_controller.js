@@ -13,9 +13,6 @@ export default class extends Controller {
   static targets = ['itemTypeSelect', 'sortSelect', 'styleSelect', 'sortFieldSelect', 'sortFieldSelectWrapper']
 
   connect() {
-    const csrfToken = (document.querySelector("meta[name=csrf-token]") || {}).content;
-    axios.defaults.headers.common["X-CSRF-Token"] = csrfToken;
-    axios.defaults.headers.common["X-Requested-With"] = 'XMLHttpRequest';
     this.urls = JSON.parse(this.data.get('urls'))
 
     if (this.styleSelectTarget.value === LINE_STYLE) {
@@ -27,7 +24,13 @@ export default class extends Controller {
 
   updateSortFieldSelect(e) {
     axios.post(this.urls.sortFieldSelectOptionsUrl,
-      {item_type_id: this.itemTypeSelectTarget.value})
+      {item_type_id: this.itemTypeSelectTarget.value},
+      {
+        headers: {
+          "X-CSRF-Token": (document.querySelector("meta[name=csrf-token]") || {}).content,
+          "X-Requested-With": 'XMLHttpRequest',
+        }
+      })
       .then((response) => {
         this.sortFieldSelectTarget.options.length = 0;
         this.sortFieldSelectTarget.innerHTML = "<option value=''></option>" + response.data;

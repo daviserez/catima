@@ -138,7 +138,7 @@ class Field::ComplexDatation < Field
         name: choice_set.name,
         uuid: choice_set.uuid,
         id: choice_set.id,
-        format: choice_set.format.to_json,
+        format: choice_set.format,
         allowBC: choice_set.allow_bc,
         active: choice_set.not_deactivated? && choice_set.not_deleted?,
         newChoiceModalUrl: Rails.application.routes.url_helpers.new_choice_modal_catalog_admin_choice_set_path(catalog, I18n.locale, choice_set),

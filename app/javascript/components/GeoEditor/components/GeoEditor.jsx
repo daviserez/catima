@@ -13,6 +13,10 @@ import {
 import Translations from "../../Translations/components/Translations";
 
 const subs = ['a', 'b', 'c'];
+const mapHeight = 300;
+const mapMinZoom = 1;
+const mapMaxZoom = 18;
+const defaultBounds = {xmin: -60, xmax: 60, ymin: -45, ymax: 60};
 const featureCollectionObject = {
   "type": "FeatureCollection",
   "features": []
@@ -30,25 +34,28 @@ const GeoEditor = (props) => {
   } = props
 
   const editorId = useId();
+  const mapId = 'map_' + editorId;
+  const editMarkerPaneId = 'editMarkerPane_' + editorId;
 
-  const [bounds, setBounds] = useState()
-  const [layers, setLayers] = useState()
+  const bounds = boundsProps || defaultBounds;
+  const layers = layersProps || [];
+  const zoomLevel = zoomProps || 10;
+
   const [editing, setEditing] = useState(false)
-  const [zoomLevel, setZoomLevel] = useState()
-  const [featureCollection, setFeatureCollection] = useState()
+  // The hidden field exists when react_ujs mounts the component: read the
+  // saved features once, so that the map is created centered on them.
+  const [featureCollection] = useState(() => {
+    const data = input && $(input).val();
+    return data ? JSON.parse(data) : undefined;
+  })
   const [selectedMarker, setSelectedMarker] = useState(null)
   const [map, setMap] = useState()
-  const [drawnItems, setDrawnItems] = useState(new L.FeatureGroup())
+  const [drawnItems] = useState(() => new L.FeatureGroup())
   const [state, setState] = useState({
-    mapHeight: 300,
-    mapMinZoom: 1,
-    mapMaxZoom: 18,
     selectedMarkerLatitude: '',
     selectedMarkerLongitude: '',
   })
-  const [mapId, setMapId] = useState()
-  const [editMarkerPaneId, setEditMarkerPaneId] = useState()
-  const [isValid, setIsValid] = useState(Validation.isValid(
+  const [isValid, setIsValid] = useState(() => Validation.isValid(
       requiredProps,
       input
   ))
@@ -58,84 +65,55 @@ const GeoEditor = (props) => {
   const editingRef = useRef(false)
   editingRef.current = editing
 
+  // Create the map once, centered on the saved features.
   useEffect(() => {
-    setBounds(boundsProps || {xmin: -60, xmax: 60, ymin: -45, ymax: 60})
-    setLayers(layersProps ? layersProps : [])
-    setZoomLevel(zoomProps ? zoomProps : 10)
-  }, [layersProps, boundsProps, zoomProps])
-
-  useEffect(() => {
-    const _mapId = 'map_' + editorId;
-    const _editMarkerPaneId = 'editMarkerPane_' + editorId;
-    setMapId(_mapId)
-    setEditMarkerPaneId(_editMarkerPaneId)
-  }, [])
-
-  useEffect(() => {
-    if (input) {
-      let data = $(input).val()
-
-      if (data) {
-        setFeatureCollection(
-          JSON.parse(
-            (data === '' || data == null) ?
-                JSON.stringify(featureCollectionObject) : data
-          )
-        )
-      }
-    }
-  }, [input])
-
-  useEffect(() => {
-    if (mapId && !map) {
-      const drawControl = new L.Control.Draw({
-        draw: {
-          polygon: {
-            allowIntersection: false,
-            drawError: {
-              color: '#e10000',
-              message: Translations.messages[
-                'catalog_admin.fields.geometry_option_inputs.cannot_intersects'
-              ]
-            },
-            shapeOptions: {
-              color: polygonColorProps
-            }
+    const drawControl = new L.Control.Draw({
+      draw: {
+        polygon: {
+          allowIntersection: false,
+          drawError: {
+            color: '#e10000',
+            message: Translations.messages[
+              'catalog_admin.fields.geometry_option_inputs.cannot_intersects'
+            ]
           },
-          marker: MarkerOptionsEdit,
-          polyline: {
-            allowIntersection: true,
-            shapeOptions: {
-              color: polylineColorProps
-            }
-          },
-          rectangle: false,
-          circle: false,
-          circlemarker: false
-        },
-        edit: {
-          featureGroup: drawnItems,
-        }
-      });
-
-      // Automatically configure Leaflet.draw to
-      // the specified language
-      drawLocales(lang);
-
-      setMap(
-        L.map(
-          mapId,
-          {
-            minZoom: state.mapMinZoom,
-            maxZoom: state.mapMaxZoom
+          shapeOptions: {
+            color: polygonColorProps
           }
-        )
-        .setView(center(), 10)
-        .addLayer(drawnItems)
-        .addControl(drawControl)
+        },
+        marker: MarkerOptionsEdit,
+        polyline: {
+          allowIntersection: true,
+          shapeOptions: {
+            color: polylineColorProps
+          }
+        },
+        rectangle: false,
+        circle: false,
+        circlemarker: false
+      },
+      edit: {
+        featureGroup: drawnItems,
+      }
+    });
+
+    // Automatically configure Leaflet.draw to
+    // the specified language
+    drawLocales(lang);
+
+    setMap(
+      L.map(
+        mapId,
+        {
+          minZoom: mapMinZoom,
+          maxZoom: mapMaxZoom
+        }
       )
-    }
-  }, [mapId])
+      .setView(center(), 10)
+      .addLayer(drawnItems)
+      .addControl(drawControl)
+    )
+  }, [])
 
   useEffect(() => {
     if (map) {
@@ -247,6 +225,10 @@ const GeoEditor = (props) => {
               event.target._latlng.lat,
               event.target._latlng.lng
           );
+
+          // Leaflet fires no click after a drag: select the dragged
+          // marker here, so that the pane edits the marker it shows.
+          setSelectedMarker(event.target);
         }
       }
     });
@@ -259,7 +241,9 @@ const GeoEditor = (props) => {
   function center(){
     const minmax = bbox();
 
-    return [ (minmax[0] + minmax[1]) / 2, (minmax[2] + minmax[3]) / 2 ];
+    // bbox() is [xmin, xmax, ymin, ymax], x being the longitude, while
+    // Leaflet expects [lat, lng].
+    return [ (minmax[2] + minmax[3]) / 2, (minmax[0] + minmax[1]) / 2 ];
   }
 
   function bbox() {
@@ -316,11 +300,13 @@ const GeoEditor = (props) => {
   }
 
   function _showMarkerEditPane(lat, lng) {
-    setState({
-      ...state,
+    // Called from Leaflet handlers registered once: use a functional
+    // update rather than the state of the render that registered them.
+    setState(s => ({
+      ...s,
       selectedMarkerLatitude: lat.toFixed(8),
       selectedMarkerLongitude: lng.toFixed(8)
-    })
+    }))
     document.getElementById(editMarkerPaneId).style.display = 'block';
   }
 
@@ -328,11 +314,11 @@ const GeoEditor = (props) => {
     document.getElementById(editMarkerPaneId).style.display = 'none';
   }
 
-  function _updatePositionOfSelectedMarker() {
+  function _updatePositionOfSelectedMarker(latitude, longitude) {
     if (selectedMarker == null) return;
 
-    let lat = parseFloat(state.selectedMarkerLatitude);
-    let lng = parseFloat(state.selectedMarkerLongitude);
+    let lat = parseFloat(latitude);
+    let lng = parseFloat(longitude);
 
     if (isNaN(lat) || isNaN(lng)) return;
 
@@ -340,31 +326,27 @@ const GeoEditor = (props) => {
   }
 
   function _handleChangeLatitude(e) {
-    setState({
-      ...state,
-      selectedMarkerLatitude: e.target.value
-    });
+    const latitude = e.target.value;
+    setState(s => ({...s, selectedMarkerLatitude: latitude}));
 
-    _updatePositionOfSelectedMarker();
+    _updatePositionOfSelectedMarker(latitude, state.selectedMarkerLongitude);
   }
 
   function _handleChangeLongitude(e) {
-    setState({
-      ...state,
-      selectedMarkerLongitude: e.target.value
-    });
+    const longitude = e.target.value;
+    setState(s => ({...s, selectedMarkerLongitude: longitude}));
 
-    _updatePositionOfSelectedMarker();
+    _updatePositionOfSelectedMarker(state.selectedMarkerLatitude, longitude);
   }
 
   return (
     <div className="geoEditor"
-         style={Validation.getStyle(requiredProps, input)}>
-      <div id={mapId} style={{height: state.mapHeight}}></div>
+         style={isValid ? {} : {border: '2px solid #f00'}}>
+      <div id={mapId} style={{height: mapHeight}}></div>
       <div id={editMarkerPaneId} className="geo-edit-pane" style={{display: "none"}}>
-        <label>Latitude: <input onKeyUp={_handleChangeLatitude} onChange={_handleChangeLatitude}
+        <label>Latitude: <input onChange={_handleChangeLatitude}
                                 value={state.selectedMarkerLatitude}/></label>
-        <label>&nbsp;Longitude: <input onKeyUp={_handleChangeLongitude} onChange={_handleChangeLongitude}
+        <label>&nbsp;Longitude: <input onChange={_handleChangeLongitude}
                                        value={state.selectedMarkerLongitude}/></label>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import 'es6-shim';
 import PropTypes from "prop-types";
-import React, {useState, useEffect, useId} from 'react';
+import React, {useEffect, useId} from 'react';
 import Translations from '../../Translations/components/Translations';
 
 const TemplateEditor = (props) => {
@@ -12,65 +12,53 @@ const TemplateEditor = (props) => {
   } = props
 
   const uid = `summernote-${useId()}`;
-  const [editor, setEditor] = useState(false);
-  const [html, setHtml] = useState(false);
-  let tools = [
-    ['style', ['bold', 'italic', 'underline', 'clear']],
-    ['font', ['strikethrough', 'superscript', 'subscript']]
-  ];
 
   function _loadContent() {
-    let v = JSON.parse(document.getElementById(contentRef).value || {});
+    let v = JSON.parse(document.getElementById(contentRef).value || '{}');
     return v[locale] || '';
   }
 
   function _updateContent(html) {
     const el = document.getElementById(contentRef)
-    let v = JSON.parse(el.value || {});
+    let v = JSON.parse(el.value || '{}');
     v[locale] = html;
     el.value = JSON.stringify(v);
   }
 
   useEffect(() => {
-    setHtml(_loadContent())
+    const html = _loadContent();
+    const editor = $(`#${uid}`);
+    const tools = [
+      ['style', ['bold', 'italic', 'underline', 'clear']],
+      ['font', ['strikethrough', 'superscript', 'subscript']],
+      ...(isCompact ? [
+        ['templateEditor', ['fieldsMenu']]
+      ] : [
+        ['fontsize', ['fontsize']],
+        ['color', ['color']],
+        ['para', ['ul', 'ol', 'paragraph']],
+        ['height', ['height']],
+        ['insert', ['picture', 'link', 'table', 'hr']],
+        ['templateEditor', ['fieldsMenu', 'itemLinkButton']]
+      ])
+    ];
 
-    setEditor($(`#${uid}`))
-  }, [])
-
-  useEffect(() => {
-    if (editor && html !== false) {
-      if(isCompact) {
-        tools.push(
-            ['templateEditor', ['fieldsMenu']]
-        );
-      } else {
-        tools.push(
-            ['fontsize', ['fontsize']],
-            ['color', ['color']],
-            ['para', ['ul', 'ol', 'paragraph']],
-            ['height', ['height']],
-            ['insert', ['picture', 'link', 'table', 'hr']],
-            ['templateEditor', ['fieldsMenu', 'itemLinkButton']]
-        );
+    const options = {
+      minHeight: 150,
+      toolbar: tools,
+      buttons: {
+        fieldsMenu: fieldsMenu(editor, fields),
+        itemLinkButton: itemLinkButton(editor),
+      },
+      callbacks: {
+        onChange: _updateContent
       }
+    };
+    editor.summernote(options);
+    editor.summernote('code', html);
 
-      const options = {
-        minHeight: 150,
-        toolbar: tools,
-        buttons: {
-          fieldsMenu: fieldsMenu(editor, fields),
-          itemLinkButton: itemLinkButton(editor),
-        },
-        callbacks: {
-          onChange: _updateContent
-        }
-      };
-      editor.summernote(options);
-      editor.summernote('code', html);
-
-      $('.note-link-popover').css('display', 'none');
-    }
-  }, [editor, html])
+    $('.note-link-popover').css('display', 'none');
+  }, [])
 
   function fieldsMenu(editor, fields) {
     return function () {

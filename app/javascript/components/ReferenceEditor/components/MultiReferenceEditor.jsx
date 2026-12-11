@@ -2,9 +2,8 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import ReactSelect from 'react-select';
 import striptags from 'striptags';
 import LoadingDots from '../../StyleControl/components/LoadingDots';
-import Validation from '../modules/validation';
 import Translations from '../../Translations/components/Translations';
-import { loadingDotsStyle, filterDropdownStyle } from '../modules/styles';
+import { loadingDotsStyle } from '../modules/styles';
 
 const WAIT_INTERVAL = 1000;
 
@@ -36,6 +35,7 @@ const MultiReferenceEditor = (props) => {
 
   const searchTimer = useRef(null);
   const editorId = `${srcRef}-editor`;
+  const isValid = !req || selectedItems.length > 0;
 
   // Memoized filter options
   const filterOptions = useMemo(() =>
@@ -76,7 +76,7 @@ const MultiReferenceEditor = (props) => {
     });
   }, [selectedItems, selectedSearch, selectedFilter, getItemName]);
 
-  // Save to DOM and validate
+  // Save to DOM
   useEffect(() => {
     const domElement = document.getElementById(srcRef);
     if (domElement) {
@@ -91,9 +91,9 @@ const MultiReferenceEditor = (props) => {
 
     // Local filtering for small datasets
     if (itemsProps.length < 25 && search) {
-      const regex = new RegExp(search, 'i');
+      const searchLower = search.toLowerCase();
       const filtered = itemsProps.filter(item =>
-        item.default_display_name && regex.test(item.default_display_name)
+        item.default_display_name && item.default_display_name.toLowerCase().includes(searchLower)
       );
       setAvailableItems(filtered);
       return;
@@ -104,7 +104,7 @@ const MultiReferenceEditor = (props) => {
     try {
       const selectedIds = selectedItems.map(item => item.id);
       const exceptParams = selectedIds.map(id => `except[]=${id}`).join('&');
-      const url = `${itemsUrl}?search=${search}&page=${page}&${exceptParams}`;
+      const url = `${itemsUrl}?search=${encodeURIComponent(search)}&page=${page}&${exceptParams}`;
 
       const response = await fetch(url);
       const data = await response.json();
@@ -178,7 +178,7 @@ const MultiReferenceEditor = (props) => {
   return (
     <div
       className="multiple-reference-container"
-      style={Validation.getStyle(req, srcRef, 'MultiReferenceEditor')}
+      style={isValid ? {} : {border: '2px solid #f00'}}
     >
       <div id={editorId} className="wrapper">
         {/* Available References */}
@@ -207,7 +207,6 @@ const MultiReferenceEditor = (props) => {
                 options={filterOptions}
                 placeholder={filterPlaceholder}
                 noOptionsMessage={noOptionsMessage}
-                styles={filterDropdownStyle}
               />
             </div>
           </div>
@@ -239,6 +238,7 @@ const MultiReferenceEditor = (props) => {
         {/* Control Buttons */}
         <div className="referenceControls">
           <button
+            type="button"
             className={`btn btn-success ${!canSelectItems ? 'disabled' : ''}`}
             onClick={selectItems}
             disabled={!canSelectItems}
@@ -246,6 +246,7 @@ const MultiReferenceEditor = (props) => {
             <i className="fa fa-arrow-right"></i>
           </button>
           <button
+            type="button"
             className={`btn btn-danger ${!canUnselectItems ? 'disabled' : ''}`}
             onClick={unselectItems}
             disabled={!canUnselectItems}
@@ -277,7 +278,6 @@ const MultiReferenceEditor = (props) => {
                 options={filterOptions}
                 placeholder={filterPlaceholder}
                 noOptionsMessage={noOptionsMessage}
-                styles={filterDropdownStyle}
               />
             </div>
           </div>

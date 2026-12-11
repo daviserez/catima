@@ -58,7 +58,7 @@ const StyleControl = (props) => {
 
   function setData(d) {
     const dobj = $.extend(getData(), d);
-    let s = JSON.parse(getInput().val() || {});
+    let s = JSON.parse(getInput().val() || '{}');
     if (element) {
       s[element] = dobj;
     } else {
@@ -99,13 +99,11 @@ const StyleControl = (props) => {
         onChange={_handleChange}
       />
       <FontColorButton
-        elem="color"
         name="Font color:"
         value={color}
         onChange={_handleColorChange}
       />
       <FontColorButton
-        elem="backgroundColor"
         name="Background color:"
         value={backgroundColor}
         onChange={_handleBackgroundColorChange}

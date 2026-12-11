@@ -53,9 +53,28 @@ const computeGroupTitle = (level, title, type, format) => {
   return title
 }
 
+const MAX_TITLE_LENGTH = 38
+
+const GroupTitle = ({title, level, icons, zIndex}) => {
+  const isTooLong = title.length > MAX_TITLE_LENGTH
+
+  return (
+    <div className={`line__group__title level-${level}`} style={{cursor: "pointer", zIndex: zIndex}}
+         data-action="click->toggle-display-line#reveal">
+      <div
+        data-toggle={isTooLong ? "tooltip" : ""} data-placement="top" title={isTooLong ? title : ""}
+        dangerouslySetInnerHTML={{__html: isTooLong ? title.substring(0, MAX_TITLE_LENGTH) + "..." : title}}/>
+      <span className="px-2" data-toggle-display-line-target="upArrow"
+            dangerouslySetInnerHTML={{__html: icons.up}}/>
+      <span className="px-2 d-none" data-toggle-display-line-target="downArrow"
+            dangerouslySetInnerHTML={{__html: icons.down}}/>
+    </div>
+  )
+}
+
 const Items = (props) => {
-  const {items, currentEmptyCount, ref} = props
-  const {currentCount, emptyCount} = ref
+  const {items, currentEmptyCount, counters} = props
+  const {currentCount} = counters
 
   const renderItem = (item, index) => {
     return (
@@ -87,9 +106,9 @@ const Items = (props) => {
 }
 
 const ItemGroup = (props) => {
-  const {items, icons, k, title, level, type, format, withoutGroup, sort, ref} = props
+  const {items, icons, k, title, level, type, format, withoutGroup, sort, counters} = props
 
-  const {currentCount, emptyCount} = ref
+  const {emptyCount} = counters
 
   const recursiveRenderItems = (items, key, title, level) => {
     let it = {...items}
@@ -98,7 +117,6 @@ const ItemGroup = (props) => {
       emptyCount.current = 0
     }
 
-    let maxTitleLenght = 38
     let groupTitle = computeGroupTitle(level, title, type, format)
 
     if (typeof items === 'object' && !Array.isArray(items)) {
@@ -106,40 +124,19 @@ const ItemGroup = (props) => {
       return (
         <div className={`line__group level-${level}`} key={`${key} `} data-controller="toggle-display-line">
           {!(type === 'num' && level === 1) && !withoutGroup && (
-            <div className={`line__group__title level-${level}`} style={{cursor: "pointer", zIndex: 1000}}
-                 data-action="click->toggle-display-line#reveal">
-              <div
-                data-toggle={groupTitle.length > maxTitleLenght ? "tooltip" : ""} data-placement="top" title={groupTitle.length > maxTitleLenght ? groupTitle : ""}
-                dangerouslySetInnerHTML={{__html: groupTitle.length > maxTitleLenght ? groupTitle.substring(0, maxTitleLenght) + "..." : groupTitle}}/>
-              <span className="px-2" data-toggle-display-line-target="upArrow"
-                    dangerouslySetInnerHTML={{__html: icons.up}}/>
-              <span className="px-2 d-none" data-toggle-display-line-target="downArrow"
-                    dangerouslySetInnerHTML={{__html: icons.down}}/>
-            </div>
+            <GroupTitle title={groupTitle} level={level} icons={icons} zIndex={1000}/>
           )}
           <div className={`line__group__items ${(withoutGroup || !!(type === 'num' && level === 1)) ? '' : 'd-none'}`}
                data-toggle-display-line-target={`${!(type === 'num' && level === 1) && !withoutGroup ? "revealable" : ""}`}>
             {(it.hasOwnProperty(' ') && (<ItemGroup icons={icons} key={`no`} k={`no`} title={'no'} items={it[' ']}
                                                     level={level + 1} sort={sort}
-                                                    type={type} format={format} withoutGroup={true} ref={ref}
+                                                    type={type} format={format} withoutGroup={true} counters={counters}
             />))}
-            {(it.hasOwnProperty(' ') && (
-                (() => {
-                  delete it[' ']
-                  Object.keys(it).sort(sortAlphabeticaly(sort, type === 'num')).map((k, idx) => {
-                    return <ItemGroup icons={icons} key={`${key}-${idx}`} k={`${key}-${idx}`} title={k} items={it[k]}
-                                      level={level + 1} type={type} format={format} sort={sort}
-                                      withoutGroup={false} ref={ref}/>
-                  })
-                })()
-              )
-              || (
-                Object.keys(it).sort(sortAlphabeticaly(sort, type === 'num')).map((k, idx) => {
-                  return <ItemGroup icons={icons} key={`${key}-${idx}`} k={`${key}-${idx}`} title={k} items={it[k]}
-                                    level={level + 1} type={type} format={format} sort={sort} ref={ref}
-                  />
-                })
-              ))}
+            {Object.keys(it).filter(k => k !== ' ').sort(sortAlphabeticaly(sort, type === 'num')).map((k, idx) => {
+              return <ItemGroup icons={icons} key={`${key}-${idx}`} k={`${key}-${idx}`} title={k} items={it[k]}
+                                level={level + 1} type={type} format={format} sort={sort} counters={counters}
+              />
+            })}
           < /div>
         </div>
       )
@@ -150,20 +147,12 @@ const ItemGroup = (props) => {
       return (
         <div className={`line__group level-${level}`} key={`${key}`} data-controller="toggle-display-line">
           {!(type === 'num' && level === 1) && !withoutGroup && (
-            <div className={`line__group__title level-${level}`} style={{zIndex: 10, cursor: "pointer"}}
-                 data-action="click->toggle-display-line#reveal">
-              <div
-                data-toggle={groupTitle.length > maxTitleLenght ? "tooltip" : ""} data-placement="top" title={groupTitle.length > maxTitleLenght ? groupTitle : ""}
-                dangerouslySetInnerHTML={{__html: groupTitle.length > maxTitleLenght ? groupTitle.substring(0, maxTitleLenght) + "..." : groupTitle}}/>
-              <span className="px-2" data-toggle-display-line-target="upArrow"
-                    dangerouslySetInnerHTML={{__html: icons.up}}/>
-              <span className="px-2 d-none" data-toggle-display-line-target="downArrow"
-                    dangerouslySetInnerHTML={{__html: icons.down}}/>
-            </div>)}
+            <GroupTitle title={groupTitle} level={level} icons={icons} zIndex={10}/>
+          )}
           <div className={`${(withoutGroup || !!(type === 'num' && level === 1)) ? '' : 'd-none'}`}
                style={{width: '100%'}}
                data-toggle-display-line-target={`${!(type === 'num' && level === 1) && !withoutGroup ? "revealable" : ""}`}>
-            <Items items={items} ref={ref} currentEmptyCount={currentEmptyCount}/>
+            <Items items={items} counters={counters} currentEmptyCount={currentEmptyCount}/>
           </div>
         </div>
       )
@@ -187,19 +176,15 @@ const Line = (props) => {
     format
   } = props
 
-  const [isFetching, setIsFetching] = useState(false)
+  // The first page is fetched as soon as the component is mounted.
+  const [isFetching, setIsFetching] = useState(true)
+  const [hasError, setHasError] = useState(false)
   const [groupedItems, setGroupedItems] = useState({})
   const [currentPage, setCurrentPage] = useState(parseInt(currentPageProps))
   const currentCount = useRef(0)
   const emptyCount = useRef(0)
 
   useEffect(() => {
-    setCurrentPage(parseInt(currentPageProps))
-  }, [currentPageProps])
-
-  useEffect(() => {
-    axios.defaults.headers.common["X-CSRF-Token"] = (document.querySelector("meta[name=csrf-token]") || {}).content;
-    axios.defaults.headers.common["X-Requested-With"] = 'XMLHttpRequest';
     fetchItems(currentPage)
   }, [])
 
@@ -220,14 +205,26 @@ const Line = (props) => {
 
   async function fetchItems(page) {
     setIsFetching(true)
+    setHasError(false)
     const separator = url.includes('?') ? '&' : '?';
-    let {data: {items: newItems}} = await axios.get(url + separator + `page=${page}`);
-    setCurrentPage(page)
+    try {
+      let {data: {items: newItems}} = await axios.get(url + separator + `page=${page}`, {
+        headers: {
+          "X-CSRF-Token": (document.querySelector("meta[name=csrf-token]") || {}).content,
+          "X-Requested-With": 'XMLHttpRequest',
+        }
+      });
+      setCurrentPage(page)
 
-    let newGroupedItems = {...groupedItems}
+      let newGroupedItems = {...groupedItems}
 
-    setGroupedItems({...await recursiveDeepMerge(newGroupedItems, newItems)})
-    setIsFetching(false)
+      setGroupedItems({...recursiveDeepMerge(newGroupedItems, newItems)})
+    } catch (error) {
+      console.error('Failed to load the items:', error);
+      setHasError(true)
+    } finally {
+      setIsFetching(false)
+    }
   }
 
   const sortAscDesc = (e) => {
@@ -241,7 +238,14 @@ const Line = (props) => {
   const loader = <div className="d-flex justify-content-center align-items-center">
     <div className="loader"/>
   </div>
-  if (!Object.keys(groupedItems).length) return loader
+  const error = hasError ? (
+    <div className="alert alert-danger text-center" role="alert">
+      {Translations.messages['containers.item_list.loading_error']}
+    </div>
+  ) : null
+  // Without any item, show the loader only while the items are fetched:
+  // the list may be empty, or the request may have failed.
+  if (!Object.keys(groupedItems).length) return isFetching ? loader : error
 
   return (
     <div data-controller="toggle-display-line">
@@ -286,12 +290,13 @@ const Line = (props) => {
                              type={type}
                              format={format}
                              withoutGroup={false}
-                             ref={{currentCount: currentCount, emptyCount: emptyCount}}
+                             counters={{currentCount: currentCount, emptyCount: emptyCount}}
                   />
               )
           }
         </div>
       </section>
+      {error}
       {currentPage !== pageCount && (
         <div className='d-flex justify-content-center'>
           {isFetching && (

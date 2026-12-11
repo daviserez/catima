@@ -3,11 +3,12 @@ import ReactSelect from 'react-select';
 import ItemTypeReference from './partials/ItemTypeReference';
 import { AsyncPaginate } from 'react-select-async-paginate';
 import axios from "axios";
+import axiosWithRetry from "../../Http/modules/axiosWithRetry";
 import Translations from "../../Translations/components/Translations";
 import ChildChoicesElement from './partials/ChildChoicesElement';
 import ActionButtons from './partials/ActionButtons';
 
-// Default configuration for HTTP requests.
+// Retry a failed request for the data of a linked category.
 const HTTP_CONFIG = {
   retry: 3,
   retryDelay: 1000,
@@ -89,14 +90,6 @@ const CategorySelectElement = ({ categoryOptions, handleSelectCategoryChange, se
   />
 );
 
-const ChildChoicesContainerElement = ({ fieldUuid, itemId, defaultValues }) => (
-  <ChildChoicesElement
-    fieldUuid={fieldUuid}
-    itemId={itemId}
-    defaultValues={defaultValues}
-  />
-);
-
 const LinkedCategoryElement = ({ fieldUuid, itemId, locale, selectedCondition, defaultValues, linkedCategoryData }) => (
   <div>
     <ItemTypeReference
@@ -170,7 +163,7 @@ const ChoiceSet = (props) => {
 
     try {
       const url = `/react/${catalog}/${locale}/categories/${category.choiceSetId}/${category.value}`;
-      const response = await axios.get(url, HTTP_CONFIG);
+      const response = await axiosWithRetry.get(url, HTTP_CONFIG);
       const { data } = response;
 
       const formatOption = data.inputOptions?.find(option => option && 'format' in option);
@@ -229,7 +222,7 @@ const ChoiceSet = (props) => {
     if (isFirstLoadOptionsRef.current && defaultSelectedItem) {
       url += `&default=${defaultSelectedItem}`;
     } else {
-      url += `&search=${search}`;
+      url += `&search=${encodeURIComponent(search)}`;
     }
 
     const res = await axios.get(url);
@@ -295,7 +288,7 @@ const ChoiceSet = (props) => {
         </div>
         {(selectedItem?.has_childrens) &&
           <div className="col-lg-3">
-            <ChildChoicesContainerElement
+            <ChildChoicesElement
               fieldUuid={fieldUuid}
               itemId={itemId}
               defaultValues={defaultValues}

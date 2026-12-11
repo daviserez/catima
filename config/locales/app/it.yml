@@ -404,6 +404,7 @@ it:
       loading_error: Errore. Impossibile caricare l'oggetto.
     item_list:
       more: Più
+      loading_error: Errore. Impossibile caricare gli oggetti.
       open_all: Aprire tutto
       close_all: Chiudere tutto
       select_sort: Seleziona l'ordinamento
@@ -427,6 +428,7 @@ it:
         all: All
         review: Review
       reference_editor:
+        loading_error: Errore. Impossibile caricare i riferimenti.
         reference_editor_filter: "Filtro..."
         reference_editor_search: "Ricerca per..."
         reference_editor_select: "Seleziona..."
@@ -566,7 +568,7 @@ it:
         edit_footnote: Edit footnote
         add_endnote: Add endnote
         enter_endnote: Enter endnote
-        edit_endnote: Edit footnote
+        edit_endnote: Edit endnote
         save_note: Save
         import_docx: Import DOCX
         import_error_not_supported: Error while importing Word file. Only DOCX files are supported.

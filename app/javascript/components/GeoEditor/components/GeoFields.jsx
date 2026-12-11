@@ -23,9 +23,12 @@ const GeoFields = (props) => {
         return [];
     }
     setIsOptionsFetching(true);
-    const res = await axios.get(fetchUrl.replace('item_types_id', itemTypeId));
-    setIsOptionsFetching(false);
-    return res.data.map(option => ({ label: option.name, value: option.id }));
+    try {
+      const res = await axios.get(fetchUrl.replace('item_types_id', itemTypeId));
+      return res.data.map(option => ({ label: option.name, value: option.id }));
+    } finally {
+      setIsOptionsFetching(false);
+    }
   };
 
   const handleItemTypeSelectChange = (event) => {

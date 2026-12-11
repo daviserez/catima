@@ -26,7 +26,7 @@ const SelectedReference = (props) => {
     if (isFirstLoadOptionsRef.current && defaultValues?.["default"]) {
       url += `&default=${defaultValues["default"]}`;
     } else {
-      url += `&search=${search}`;
+      url += `&search=${encodeURIComponent(search)}`;
     }
 
     const response = await fetch(url);

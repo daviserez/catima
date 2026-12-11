@@ -1,7 +1,7 @@
 import 'es6-shim';
 import PropTypes from "prop-types";
 import React, {useState, useEffect} from 'react';
-import axios from 'axios';
+import axiosWithRetry from '../../Http/modules/axiosWithRetry';
 import {
   MapContainer,
   FeatureGroup,
@@ -17,6 +17,8 @@ import {
 } from "../modules/geoTools";
 
 const subs = ['a', 'b', 'c'];
+const mapMinZoom = 1;
+const mapMaxZoom = 18;
 const { BaseLayer } = LayersControl;
 
 const GeoViewer = (props) => {
@@ -45,68 +47,43 @@ const GeoViewer = (props) => {
   let computedPolygons = computedFeatures
       .filter(el => el.geometry.type === 'Polygon');
 
-  const [mapInitialized, setMapInitialized] = useState(false)
-  const [computedMapHeight, setComputedMapHeight] = useState(mapHeight ? mapHeight : 300)
-  const [computedMapMinZoom, setComputedMapMinZoom] = useState( 1)
-  const [computedMapMaxZoom, setComputedMapMaxZoom] = useState( 18)
-  const [computedMaxBBZoom, setComputedMaxBBZoom] = useState( zoomLevel ? zoomLevel : 10)
-  const [map, setMap] = useState()
+  const computedMapHeight = mapHeight ? mapHeight : 300
+  const computedMaxBBZoom = zoomLevel ? zoomLevel : 10
+
   const [mapElement, setMapElement] = useState()
 
+  // Fit the map to its features once, the first time it is visible. A map
+  // in a hidden block (display: none on the map or on a parent) has no
+  // size: its container gets one when it shows up. When the size changes
+  // again, only update the size of the map: the view of the user is kept.
   useEffect(() => {
-    mapBecomesVisible();
-  }, [mapElement])
+    if (!mapElement) return;
 
-  useEffect(() => {
-    setComputedMapHeight(mapHeight ? mapHeight : 300);
-  }, [mapHeight])
+    const container = mapElement.getContainer();
+    let fitted = false;
+    let timeout;
 
-  function waitForMapDisplay(el){
-    const observer = new MutationObserver(function(mutations) {
-      mutations.forEach(function(mutationRecord) {
-        mapBecomesVisible();
-      });
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        // The map may have been hidden again in the meantime.
+        if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+        if (fitted) {
+          mapElement.invalidateSize();
+        } else {
+          fitted = true;
+          resetMapView();
+        }
+      }, 500);
     });
-    observer.observe(el, { attributes : true, attributeFilter : ['style', 'class'] });
-  }
+    observer.observe(container);
 
-  function mapBecomesVisible(){
-    if (!mapElement || mapInitialized) return;
-
-    const mapHideElement = isMapHidden();
-
-    if (mapHideElement == null){
-      // Map is visible. Fix the map viewport.
-      setTimeout(resetMapView, 500);
-      setMapInitialized(true);
-    } else {
-      // Map is invisible. Define an event on the element that
-      // hides the map to fix the viewport once the map becomes visible.
-      console.log('Map is hidden. Waiting for map to show up.');
-      waitForMapDisplay(mapHideElement);
-    }
-  }
-
-  /**
-   * Returns the element that makes the map hidden,
-   * or if the map is shown, null.
-   */
-  function isMapHidden(){
-    const mapDiv = mapElement._container;
-
-    if (mapDiv && getComputedStyle(mapDiv).display !== 'none') {
-      return _isAnyParentHidden(mapDiv);
-    }
-
-    return mapDiv;
-  }
-
-  function _isAnyParentHidden(el){
-    if (el.tagName === 'BODY') return null;
-    if (getComputedStyle(el.parentElement).display === 'none') return el.parentElement;
-
-    return _isAnyParentHidden(el.parentElement);
-  }
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+    };
+  }, [mapElement])
 
   function resetMapView() {
     const bboxVar = bbox();
@@ -123,7 +100,9 @@ const GeoViewer = (props) => {
   function center(){
     const minmax = bbox();
 
-    return [ (minmax[0] + minmax[1]) / 2, (minmax[2] + minmax[3]) / 2 ];
+    // bbox() is [xmin, xmax, ymin, ymax], x being the longitude, while
+    // Leaflet expects [lat, lng].
+    return [ (minmax[2] + minmax[3]) / 2, (minmax[0] + minmax[1]) / 2 ];
   }
 
   function bbox(){
@@ -159,7 +138,7 @@ const GeoViewer = (props) => {
       retryDelay: 1000,
     };
 
-    axios.get('/react/' + catalog + '/' + locale + '/items/' + fid + '.json', config)
+    axiosWithRetry.get('/react/' + catalog + '/' + locale + '/items/' + fid + '.json', config)
       .then(res => {
         marker._popup.setContent(res.data.views.map_popup);
       })
@@ -167,27 +146,8 @@ const GeoViewer = (props) => {
         marker._popup.setContent(
           Translations.messages['containers.map.loading_error']
         );
-        console.log(error.message);
+        console.error('Failed to load the map popup:', error);
       });
-
-    // Retry failed requests
-    axios.interceptors.response.use(undefined, (err) => {
-      let config = err.config;
-      if(!config || !config.retry) return Promise.reject(err);
-      config.__retryCount = config.__retryCount || 0;
-      if(config.__retryCount >= config.retry) {
-        return Promise.reject(err);
-      }
-      config.__retryCount += 1;
-      let backoff = new Promise(function(resolve) {
-        setTimeout(function() {
-          resolve();
-        }, config.retryDelay || 1);
-      });
-      return backoff.then(function() {
-        return axios(config);
-      });
-    });
   }
 
   function renderLayer() {
@@ -270,8 +230,8 @@ const GeoViewer = (props) => {
           center={ center() }
           zoom={ 10 }
           zoomControl={ true }
-          minZoom={ computedMapMinZoom }
-          maxZoom={ computedMapMaxZoom }
+          minZoom={ mapMinZoom }
+          maxZoom={ mapMaxZoom }
           ref={ setMapElement }>
         { (computedFeatures.length === 0) &&
         <div className="messageBox">

@@ -134,4 +134,33 @@ class CatalogAdmin::ItemReferenceSelectionTest < ActionDispatch::IntegrationTest
     assert(find("#item_one_author_collaborator_uuid_json-editor", :wait => 30).has_text?("King", :count => 1))
   end
   # rubocop:enable Metrics/BlockLength
+
+  test "keeps the selected item when the filter changes" do
+    log_in_as("one-admin@example.com", "password")
+
+    author = items(:one_author_stephen_king)
+    visit("/one/en/admin/authors/#{author.to_param}/edit")
+
+    editor = "#item_one_author_collaborator_uuid_json-editor"
+    find("#{editor} .select__control", :wait => 30).click
+    within("#{editor} .select__menu-list", :wait => 30) do
+      find("div", :exact_text => "Very Young", :match => :first).click
+    end
+    assert(find("#{editor} .select__single-value").has_text?("Very Young"))
+
+    find("#item_one_author_collaborator_uuid_json-filters").click
+    within(".select__menu-list", :wait => 30) do
+      find("div", :text => "Age", :match => :first).click
+    end
+
+    # The selection is relabelled with the filter, not reset
+    assert(find("#{editor} .select__single-value").has_text?("Very Young - 3"))
+
+    click_on("Save Author")
+    assert(page.has_no_css?(editor))
+    assert_equal(
+      items(:one_author_very_young).id.to_s,
+      author.reload.data["one_author_collaborator_uuid"].to_s
+    )
+  end
 end

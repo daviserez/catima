@@ -102,6 +102,12 @@ blockquote {
   margin-top: 0; // because this use h3 style which contain a top margin
 }
 
+// A footnote written in the note editor is HTML (<p>, <ol>...): the bottom
+// margin of its last block would add an empty line under the text.
+.popover-body > :last-child {
+  margin-bottom: 0;
+}
+
 .navbar-light .nav-item > .nav-link.active {
   text-decoration: underline;
 }
