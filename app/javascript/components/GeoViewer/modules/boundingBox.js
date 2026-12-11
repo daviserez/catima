@@ -17,9 +17,10 @@ class BoundingBox {
     });
 
     const minmax = BoundingBox.#minmax(coords);
-    // Check if there are non-valid numbers in the minmax. If so, we return a default bbox
+    // Check if there are non-valid numbers in the minmax, or none at all (null) when there
+    // are no coordinates. If so, we return a default bbox
     // ([xmin, xmax, ymin, ymax], x being the longitude, like the computed one)
-    if (minmax.map((a) => isNaN(a)).reduce((a, b) => a || b, false)) return [-120, 120, -60, 60];
+    if (minmax.some((a) => a == null || isNaN(a))) return [-120, 120, -60, 60];
 
     return minmax;
   }
