@@ -508,6 +508,9 @@ const ModalForm = (props) => {
     setModalOpen
   } = props
 
+  // Two fields may use the same choice set: the hidden date inputs, that
+  // DateTimeInput looks up by id, need an id of their own in each modal.
+  const uid = useId()
   const [modalChoices, setModalChoices] = useState([])
 
   useEffect(() => {
@@ -637,7 +640,7 @@ const ModalForm = (props) => {
                   <label className="form-label"
                          htmlFor="choice_from_date">{Translations.messages['catalog_admin.choices.choice_fields.from_date']}</label>
                   <input
-                      id={`from_date_${choiceSet.id}`}
+                      id={`${uid}-from_date`}
                       data-field-options={JSON.stringify({format: choiceSet.format})}
                       data-field-required="true" autoComplete="off" type="hidden"
                       name="choice[from_date]"
@@ -650,7 +653,7 @@ const ModalForm = (props) => {
                         s: ''
                       })}/>
                   <DateTimeInput
-                      input={`#from_date_${choiceSet.id}`}
+                      input={`#${uid}-from_date`}
                       allowBC={choiceSet.allowBC}
                       preventNegativeInput={true}
                   />
@@ -659,7 +662,7 @@ const ModalForm = (props) => {
                   <label className="form-label"
                          htmlFor="choice_to_date">{Translations.messages['catalog_admin.choices.choice_fields.to_date']}</label>
                   <input
-                      id={`to_date_${choiceSet.id}`}
+                      id={`${uid}-to_date`}
                       data-field-options={JSON.stringify({format: choiceSet.format})}
                       data-field-required="true" autoComplete="off" type="hidden"
                       name="choice[to_date]"
@@ -672,7 +675,7 @@ const ModalForm = (props) => {
                         s: ''
                       })}/>
                   <DateTimeInput
-                      input={`#to_date_${choiceSet.id}`}
+                      input={`#${uid}-to_date`}
                       allowBC={choiceSet.allowBC}
                       preventNegativeInput={true}
                   />
