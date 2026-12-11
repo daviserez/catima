@@ -2,6 +2,32 @@
   margin-top: 15px;
 }
 
+// The name of a field is beside it on large screens. Below them, the
+// inputs of a field stack, and its name goes above it to leave them the
+// whole width.
+.advanced-search-fields {
+  @include media-breakpoint-up(lg) {
+    > tbody > tr > th {
+      width: 20%;
+    }
+  }
+
+  @include media-breakpoint-down(lg) {
+    &,
+    > tbody,
+    > tbody > tr,
+    > tbody > tr > th,
+    > tbody > tr > td {
+      display: block;
+    }
+
+    > tbody > tr > th {
+      padding-bottom: 0;
+      border-bottom-width: 0;
+    }
+  }
+}
+
 .calendar-button-container {
     display: inline-block;
     margin-left: 5px;
