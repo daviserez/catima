@@ -53,34 +53,40 @@ const GeoViewer = (props) => {
   const [mapElement, setMapElement] = useState()
 
   // Fit the map to its features once, the first time it is visible. While
-  // the map is hidden, watch the element that hides it. Stop watching as
-  // soon as the map shows up: hiding and showing it again keeps the view
-  // of the user.
+  // the map is hidden, watch the element that hides it. When the map shows
+  // up again, only update its size, which changes if the window is resized
+  // while the map is hidden: the view of the user is kept.
   useEffect(() => {
     if (!mapElement) return;
 
-    let timeout;
-    const observer = new MutationObserver(fitMapWhenVisible);
+    let fitted = false;
+    let fitTimeout, resizeTimeout;
+    const observer = new MutationObserver(checkMapVisibility);
 
-    function fitMapWhenVisible(){
+    function checkMapVisibility(){
       const mapHideElement = isMapHidden();
 
-      if (mapHideElement == null){
-        // Map is visible. Fix the map viewport.
-        observer.disconnect();
-        timeout = setTimeout(resetMapView, 500);
-      } else {
+      if (mapHideElement != null){
         // Map is invisible. Wait for the element that hides the map to
         // change. Observing an element twice does not add an observer.
         observer.observe(mapHideElement, { attributes : true, attributeFilter : ['style', 'class'] });
+      } else if (!fitted){
+        // Map is visible for the first time. Fix the map viewport.
+        fitted = true;
+        fitTimeout = setTimeout(resetMapView, 500);
+      } else {
+        // Map is visible again. Fix its size, keeping its center and zoom.
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => mapElement.invalidateSize(), 500);
       }
     }
 
-    fitMapWhenVisible();
+    checkMapVisibility();
 
     return () => {
       observer.disconnect();
-      clearTimeout(timeout);
+      clearTimeout(fitTimeout);
+      clearTimeout(resizeTimeout);
     };
   }, [mapElement])
 
