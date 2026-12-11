@@ -52,73 +52,38 @@ const GeoViewer = (props) => {
 
   const [mapElement, setMapElement] = useState()
 
-  // Fit the map to its features once, the first time it is visible. While
-  // the map is hidden, watch the element that hides it. When the map shows
-  // up again, only update its size, which changes if the window is resized
-  // while the map is hidden: the view of the user is kept.
+  // Fit the map to its features once, the first time it is visible. A map
+  // in a hidden block (display: none on the map or on a parent) has no
+  // size: its container gets one when it shows up. When the size changes
+  // again, only update the size of the map: the view of the user is kept.
   useEffect(() => {
     if (!mapElement) return;
 
+    const container = mapElement.getContainer();
     let fitted = false;
-    let fitTimeout, resizeTimeout;
-    const observer = new MutationObserver(checkMapVisibility);
+    let timeout;
 
-    function checkMapVisibility(){
-      const mapHideElement = isMapHidden();
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        // The map may have been hidden again in the meantime.
+        if (container.clientWidth === 0 || container.clientHeight === 0) return;
 
-      if (mapHideElement != null){
-        // Map is invisible. Wait for the element that hides the map to
-        // change. Observing an element twice does not add an observer.
-        observer.observe(mapHideElement, { attributes : true, attributeFilter : ['style', 'class'] });
-      } else if (!fitted){
-        // Map is visible for the first time. Fix the map viewport.
-        clearTimeout(fitTimeout);
-        fitTimeout = setTimeout(fitMap, 500);
-      } else {
-        // Map is visible again. Fix its size, keeping its center and zoom.
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => mapElement.invalidateSize(), 500);
-      }
-    }
-
-    function fitMap(){
-      // The map may have been hidden again in the meantime: a hidden map
-      // has no size and cannot be fitted. Wait for it to show up again.
-      if (isMapHidden() != null) return checkMapVisibility();
-
-      fitted = true;
-      resetMapView();
-    }
-
-    checkMapVisibility();
+        if (fitted) {
+          mapElement.invalidateSize();
+        } else {
+          fitted = true;
+          resetMapView();
+        }
+      }, 500);
+    });
+    observer.observe(container);
 
     return () => {
       observer.disconnect();
-      clearTimeout(fitTimeout);
-      clearTimeout(resizeTimeout);
+      clearTimeout(timeout);
     };
   }, [mapElement])
-
-  /**
-   * Returns the element that makes the map hidden,
-   * or if the map is shown, null.
-   */
-  function isMapHidden(){
-    const mapDiv = mapElement._container;
-
-    if (mapDiv && getComputedStyle(mapDiv).display !== 'none') {
-      return _isAnyParentHidden(mapDiv);
-    }
-
-    return mapDiv;
-  }
-
-  function _isAnyParentHidden(el){
-    if (el.tagName === 'BODY') return null;
-    if (getComputedStyle(el.parentElement).display === 'none') return el.parentElement;
-
-    return _isAnyParentHidden(el.parentElement);
-  }
 
   function resetMapView() {
     const bboxVar = bbox();
