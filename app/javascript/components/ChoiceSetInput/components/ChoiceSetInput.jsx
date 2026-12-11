@@ -155,7 +155,7 @@ const RenderChoiceSetInput = (props) => {
       };
     }
 
-    const res = await axios.get(`${choiceSet.fetchUrl}&search=${search}&page=${page}`)
+    const res = await axios.get(`${choiceSet.fetchUrl}&search=${encodeURIComponent(search)}&page=${page}`)
     setLoadingMessage(res.data.loading_message)
 
     return {

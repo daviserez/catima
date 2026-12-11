@@ -104,7 +104,7 @@ const MultiReferenceEditor = (props) => {
     try {
       const selectedIds = selectedItems.map(item => item.id);
       const exceptParams = selectedIds.map(id => `except[]=${id}`).join('&');
-      const url = `${itemsUrl}?search=${search}&page=${page}&${exceptParams}`;
+      const url = `${itemsUrl}?search=${encodeURIComponent(search)}&page=${page}&${exceptParams}`;
 
       const response = await fetch(url);
       const data = await response.json();

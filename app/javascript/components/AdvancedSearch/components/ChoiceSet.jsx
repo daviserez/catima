@@ -215,7 +215,7 @@ const ChoiceSet = (props) => {
     if (isFirstLoadOptionsRef.current && defaultSelectedItem) {
       url += `&default=${defaultSelectedItem}`;
     } else {
-      url += `&search=${search}`;
+      url += `&search=${encodeURIComponent(search)}`;
     }
 
     const res = await axios.get(url);

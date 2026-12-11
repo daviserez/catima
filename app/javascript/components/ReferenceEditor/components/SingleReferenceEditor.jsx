@@ -83,7 +83,7 @@ const SingleReferenceEditor = (props) => {
     }
 
     if (itemsProps.length === 25) {
-      const response = await fetch(`${itemsUrl}?search=${search}&page=${page}`);
+      const response = await fetch(`${itemsUrl}?search=${encodeURIComponent(search)}&page=${page}`);
       const data = await response.json();
 
       return {
