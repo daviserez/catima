@@ -225,6 +225,10 @@ const GeoEditor = (props) => {
               event.target._latlng.lat,
               event.target._latlng.lng
           );
+
+          // Leaflet fires no click after a drag: select the dragged
+          // marker here, so that the pane edits the marker it shows.
+          setSelectedMarker(event.target);
         }
       }
     });
