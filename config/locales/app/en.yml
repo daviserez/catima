@@ -530,6 +530,7 @@ en:
       loading_error: Error. Unable to load item data.
     item_list:
       more: More
+      loading_error: Error. Unable to load the items.
       open_all: Open all
       close_all: Close all
       select_sort: Select sort

@@ -527,6 +527,7 @@ fr:
       loading_error: Erreur. Impossible de charger l'objet.
     item_list:
       more: Plus
+      loading_error: Erreur. Impossible de charger les objets.
       open_all: Ouvrir tout
       close_all: Fermer tout
       select_sort: Sélectionner le tri

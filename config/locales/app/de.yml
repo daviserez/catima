@@ -412,6 +412,7 @@ de:
       loading_error: Fehler. Kann Element nicht laden.
     item_list:
       more: Mehr
+      loading_error: Fehler. Elemente können nicht geladen werden.
       open_all: Alle öffnen
       close_all: Alle schließen
       select_sort: Sortierung auswählen

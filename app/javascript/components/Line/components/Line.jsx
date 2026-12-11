@@ -176,7 +176,9 @@ const Line = (props) => {
     format
   } = props
 
-  const [isFetching, setIsFetching] = useState(false)
+  // The first page is fetched as soon as the component is mounted.
+  const [isFetching, setIsFetching] = useState(true)
+  const [hasError, setHasError] = useState(false)
   const [groupedItems, setGroupedItems] = useState({})
   const [currentPage, setCurrentPage] = useState(parseInt(currentPageProps))
   const currentCount = useRef(0)
@@ -203,19 +205,26 @@ const Line = (props) => {
 
   async function fetchItems(page) {
     setIsFetching(true)
+    setHasError(false)
     const separator = url.includes('?') ? '&' : '?';
-    let {data: {items: newItems}} = await axios.get(url + separator + `page=${page}`, {
-      headers: {
-        "X-CSRF-Token": (document.querySelector("meta[name=csrf-token]") || {}).content,
-        "X-Requested-With": 'XMLHttpRequest',
-      }
-    });
-    setCurrentPage(page)
+    try {
+      let {data: {items: newItems}} = await axios.get(url + separator + `page=${page}`, {
+        headers: {
+          "X-CSRF-Token": (document.querySelector("meta[name=csrf-token]") || {}).content,
+          "X-Requested-With": 'XMLHttpRequest',
+        }
+      });
+      setCurrentPage(page)
 
-    let newGroupedItems = {...groupedItems}
+      let newGroupedItems = {...groupedItems}
 
-    setGroupedItems({...recursiveDeepMerge(newGroupedItems, newItems)})
-    setIsFetching(false)
+      setGroupedItems({...recursiveDeepMerge(newGroupedItems, newItems)})
+    } catch (error) {
+      console.error('Failed to load the items:', error);
+      setHasError(true)
+    } finally {
+      setIsFetching(false)
+    }
   }
 
   const sortAscDesc = (e) => {
@@ -229,7 +238,14 @@ const Line = (props) => {
   const loader = <div className="d-flex justify-content-center align-items-center">
     <div className="loader"/>
   </div>
-  if (!Object.keys(groupedItems).length) return loader
+  const error = hasError ? (
+    <div className="alert alert-danger text-center" role="alert">
+      {Translations.messages['containers.item_list.loading_error']}
+    </div>
+  ) : null
+  // Without any item, show the loader only while the items are fetched:
+  // the list may be empty, or the request may have failed.
+  if (!Object.keys(groupedItems).length) return isFetching ? loader : error
 
   return (
     <div data-controller="toggle-display-line">
@@ -280,6 +296,7 @@ const Line = (props) => {
           }
         </div>
       </section>
+      {error}
       {currentPage !== pageCount && (
         <div className='d-flex justify-content-center'>
           {isFetching && (

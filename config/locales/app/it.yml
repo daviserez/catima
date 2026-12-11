@@ -404,6 +404,7 @@ it:
       loading_error: Errore. Impossibile caricare l'oggetto.
     item_list:
       more: Più
+      loading_error: Errore. Impossibile caricare gli oggetti.
       open_all: Aprire tutto
       close_all: Chiudere tutto
       select_sort: Seleziona l'ordinamento
