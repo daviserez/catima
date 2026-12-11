@@ -45,7 +45,7 @@ const InputFieldElement = ({ fieldKey, config, parts, inputName, inputId, inputS
 const MonthSelectElement = ({ format, inputId, inputSuffixId, errorStyle, inputName, parts, onChangeMonth, disabled }) => {
   if (!format.includes('M')) return null;
 
-  const selectClassName = disabled ? 'form-control disabled' : 'form-control';
+  const selectClassName = disabled ? 'form-control w-auto disabled' : 'form-control w-auto';
 
   return (
     <select
