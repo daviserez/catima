@@ -339,12 +339,6 @@ const DateTimeInput = (props) => {
           />
         </div>
         <div className="d-inline-flex flex-wrap gap-1">
-          <BCCheckboxElement
-            allowBC={allowBC}
-            inputId={inputId}
-            inputName={inputName}
-          />
-
           <InputFieldElement
             fieldKey="h"
             config={{
@@ -397,6 +391,12 @@ const DateTimeInput = (props) => {
             inputSuffixId={inputSuffixId}
             errorStyle={errorStyle}
             disabled={disabled}
+          />
+
+          <BCCheckboxElement
+            allowBC={allowBC}
+            inputId={inputId}
+            inputName={inputName}
           />
 
           <CalendarButtonElement
