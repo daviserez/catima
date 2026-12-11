@@ -337,14 +337,14 @@ const DateTimeInput = (props) => {
             errorStyle={errorStyle}
             disabled={disabled}
           />
-
+        </div>
+        <div className="d-inline-flex flex-wrap gap-1">
           <BCCheckboxElement
             allowBC={allowBC}
             inputId={inputId}
             inputName={inputName}
           />
-        </div>
-        <div className="d-inline-flex flex-wrap gap-1">
+
           <InputFieldElement
             fieldKey="h"
             config={{
