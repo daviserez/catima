@@ -454,6 +454,8 @@ const RenderChoiceSetInput = (props) => {
                 isClearable={true}
                 isMulti={true}
                 loadingMessage={() => loadingMessage}
+                placeholder={Translations.messages['select_placeholder']}
+                noOptionsMessage={() => Translations.messages['no_options']}
                 additional={{
                   page: 1,
                 }}
