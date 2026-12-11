@@ -57,6 +57,7 @@ const FormattedTextEditor = (props) => {
   const [editor, setEditor] = useState()
   const [noteEditor, setNoteEditor] = useState()
   const noteEditorRef = useRef(null)
+  const savePendingNoteRef = useRef(null)
   const uid = `quill-${useId()}`
 
   useEffect(() => {
@@ -347,6 +348,10 @@ const FormattedTextEditor = (props) => {
 
   function saveNote(e) {
     e.preventDefault()
+    applyNote()
+  }
+
+  function applyNote() {
     if (newNote) {
       // Like Quill's own prompt, insert nothing for an empty note, and
       // replace the selected text with the note.
@@ -366,6 +371,32 @@ const FormattedTextEditor = (props) => {
     setIsEditingNote(false);
   }
 
+  // Closes the note dialog without creating or changing the note.
+  function cancelNote() {
+    setNewNote(null);
+    setIsEditingNote(false);
+  }
+
+  // The note dialog hides the main editor, but not the buttons of the form.
+  // When the form is submitted while a note is being written, save the note
+  // first, as its "Save" button does: it would be lost without a warning.
+  // editor.update() makes Quill take the change into account right away, so
+  // that the hidden field is up to date before the form is sent.
+  savePendingNoteRef.current = isEditingNote ? () => {
+    applyNote();
+    editor.update();
+  } : null
+
+  useEffect(() => {
+    const form = document.getElementById(contentRef)?.form
+    if (!form) return
+
+    const savePendingNote = () => savePendingNoteRef.current?.()
+    form.addEventListener('submit', savePendingNote, true)
+
+    return () => form.removeEventListener('submit', savePendingNote, true)
+  }, [])
+
   return (
     <React.Fragment>
       <div className="formattedTextEditor" id={uid + '-editor'}>
@@ -383,6 +414,9 @@ const FormattedTextEditor = (props) => {
           <br/>
           <span onClick={saveNote} className="btn btn-sm btn-outline-secondary">
             {Translations.messages['catalog_admin.fields.text_option_inputs.save_note']}
+          </span>
+          <span onClick={cancelNote} className="btn btn-sm btn-outline-secondary ms-1">
+            {Translations.messages['cancel']}
           </span>
 
         </div>
