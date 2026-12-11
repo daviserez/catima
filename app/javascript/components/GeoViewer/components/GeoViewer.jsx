@@ -78,7 +78,6 @@ const GeoViewer = (props) => {
     } else {
       // Map is invisible. Define an event on the element that
       // hides the map to fix the viewport once the map becomes visible.
-      console.log('Map is hidden. Waiting for map to show up.');
       waitForMapDisplay(mapHideElement);
     }
   }
@@ -165,7 +164,7 @@ const GeoViewer = (props) => {
         marker._popup.setContent(
           Translations.messages['containers.map.loading_error']
         );
-        console.log(error.message);
+        console.error('Failed to load the map popup:', error);
       });
   }
 
