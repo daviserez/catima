@@ -50,37 +50,39 @@ const GeoViewer = (props) => {
   const computedMapHeight = mapHeight ? mapHeight : 300
   const computedMaxBBZoom = zoomLevel ? zoomLevel : 10
 
-  const [mapInitialized, setMapInitialized] = useState(false)
   const [mapElement, setMapElement] = useState()
 
+  // Fit the map to its features once, the first time it is visible. While
+  // the map is hidden, watch the element that hides it. Stop watching as
+  // soon as the map shows up: hiding and showing it again keeps the view
+  // of the user.
   useEffect(() => {
-    mapBecomesVisible();
-  }, [mapElement])
+    if (!mapElement) return;
 
-  function waitForMapDisplay(el){
-    const observer = new MutationObserver(function(mutations) {
-      mutations.forEach(function(mutationRecord) {
-        mapBecomesVisible();
-      });
-    });
-    observer.observe(el, { attributes : true, attributeFilter : ['style', 'class'] });
-  }
+    let timeout;
+    const observer = new MutationObserver(fitMapWhenVisible);
 
-  function mapBecomesVisible(){
-    if (!mapElement || mapInitialized) return;
+    function fitMapWhenVisible(){
+      const mapHideElement = isMapHidden();
 
-    const mapHideElement = isMapHidden();
-
-    if (mapHideElement == null){
-      // Map is visible. Fix the map viewport.
-      setTimeout(resetMapView, 500);
-      setMapInitialized(true);
-    } else {
-      // Map is invisible. Define an event on the element that
-      // hides the map to fix the viewport once the map becomes visible.
-      waitForMapDisplay(mapHideElement);
+      if (mapHideElement == null){
+        // Map is visible. Fix the map viewport.
+        observer.disconnect();
+        timeout = setTimeout(resetMapView, 500);
+      } else {
+        // Map is invisible. Wait for the element that hides the map to
+        // change. Observing an element twice does not add an observer.
+        observer.observe(mapHideElement, { attributes : true, attributeFilter : ['style', 'class'] });
+      }
     }
-  }
+
+    fitMapWhenVisible();
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+    };
+  }, [mapElement])
 
   /**
    * Returns the element that makes the map hidden,
