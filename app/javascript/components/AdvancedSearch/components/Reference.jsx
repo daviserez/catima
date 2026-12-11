@@ -1,10 +1,17 @@
 import React, { useState, useRef } from "react";
 import axios from 'axios';
+import axiosWithRetry from '../../Http/modules/axiosWithRetry';
 import SelectedReference from './partials/SelectedReference';
 import ItemTypeReference from './partials/ItemTypeReference';
 import { AsyncPaginate } from 'react-select-async-paginate';
 import Translations from '../../Translations/components/Translations';
 import ActionButtons from './partials/ActionButtons';
+
+// Retry a failed request for the data of a field.
+const HTTP_CONFIG = {
+  retry: 3,
+  retryDelay: 1000,
+};
 
 const SearchElement = ({ selectedField, fieldUuid, itemId, selectedCondition, locale, fieldData, defaultValues, itemsUrl }) => {
   if (selectedField) {
@@ -115,7 +122,7 @@ const Reference = (props) => {
 
     try {
       const url = `/react/${catalog}/${locale}/${itemType}/${field.value}`;
-      const response = await axios.get(url);
+      const response = await axiosWithRetry.get(url, HTTP_CONFIG);
       const { data } = response;
 
       const formatOption = data.inputOptions?.find(option => option && 'format' in option);

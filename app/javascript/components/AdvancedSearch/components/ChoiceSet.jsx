@@ -3,9 +3,16 @@ import ReactSelect from 'react-select';
 import ItemTypeReference from './partials/ItemTypeReference';
 import { AsyncPaginate } from 'react-select-async-paginate';
 import axios from "axios";
+import axiosWithRetry from "../../Http/modules/axiosWithRetry";
 import Translations from "../../Translations/components/Translations";
 import ChildChoicesElement from './partials/ChildChoicesElement';
 import ActionButtons from './partials/ActionButtons';
+
+// Retry a failed request for the data of a linked category.
+const HTTP_CONFIG = {
+  retry: 3,
+  retryDelay: 1000,
+};
 
 const getCategoryOptions = (itemData, locale) => {
   return itemData?.map(item => ({
@@ -156,7 +163,7 @@ const ChoiceSet = (props) => {
 
     try {
       const url = `/react/${catalog}/${locale}/categories/${category.choiceSetId}/${category.value}`;
-      const response = await axios.get(url);
+      const response = await axiosWithRetry.get(url, HTTP_CONFIG);
       const { data } = response;
 
       const formatOption = data.inputOptions?.find(option => option && 'format' in option);
