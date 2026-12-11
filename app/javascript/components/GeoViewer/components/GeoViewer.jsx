@@ -72,13 +72,22 @@ const GeoViewer = (props) => {
         observer.observe(mapHideElement, { attributes : true, attributeFilter : ['style', 'class'] });
       } else if (!fitted){
         // Map is visible for the first time. Fix the map viewport.
-        fitted = true;
-        fitTimeout = setTimeout(resetMapView, 500);
+        clearTimeout(fitTimeout);
+        fitTimeout = setTimeout(fitMap, 500);
       } else {
         // Map is visible again. Fix its size, keeping its center and zoom.
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => mapElement.invalidateSize(), 500);
       }
+    }
+
+    function fitMap(){
+      // The map may have been hidden again in the meantime: a hidden map
+      // has no size and cannot be fitted. Wait for it to show up again.
+      if (isMapHidden() != null) return checkMapVisibility();
+
+      fitted = true;
+      resetMapView();
     }
 
     checkMapVisibility();
